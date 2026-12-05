@@ -77,7 +77,7 @@ def main():
     manifest = {
         "version": version,
         "notes": "Mises à jour publiques sans jeton GitHub, avec vérification des signatures.",
-        "platforms": {"windows-x86_64": {"url": exe_asset["browser_download_url"], "signature": signature.read_text().strip()}},
+        "platforms": {"windows-x86_64": {"url": f"https://github.com/{REPO}/releases/download/{tag}/{installer.name}", "signature": signature.read_text().strip()}},
     }
     manifest_path = bundle / "latest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
