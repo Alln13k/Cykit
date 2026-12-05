@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.8.1
+
+- Correction de l’adresse manquante dans la configuration du plugin updater; installation manuelle nécessaire depuis 0.8.0.
+
+- Mises à jour publiques sans jeton GitHub ni configuration.
+- Retrait du champ de jeton et des commandes d’enregistrement de l’accès GitHub.
+- Suppression de l’ancienne entrée du coffre des mises à jour, sans toucher au coffre Root-Me.
+- Manifeste et installateur téléchargés depuis les releases publiques; signatures liées à la version toujours vérifiées.
+
 ## 0.8.0
 
 - Identité Cykit et nouvelle icône de drapeau noir en 3D.

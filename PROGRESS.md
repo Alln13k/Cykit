@@ -1,5 +1,11 @@
 # Progression Cykit
 
+## Version 0.8.1 — Accès public
+
+Le dépôt est public et le système de mise à jour fonctionne sans jeton. L’interface de configuration et les commandes de gestion du jeton sont retirées. L’entrée du coffre réservée à l’ancien updater est supprimée sans lecture; la clé Root-Me reste indépendante.
+
+Validation : 20 tests Rust et 4 tests TypeScript, Clippy, interface et installateur Windows signés. Les tests de démarrage vérifient que le champ de jeton a disparu.
+
 ## Version 0.8.0 — Mises à jour
 
 Vérification GitHub au démarrage et depuis À propos, installation confirmée avec signature liée à la version et accès facultatif aux releases privées via le coffre Windows. Windows x64 est la seule cible de publication actuelle.

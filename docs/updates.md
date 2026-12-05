@@ -1,8 +1,8 @@
 # Mises à jour et publication
 
-Cykit utilise le plugin updater Tauri. Le backend interroge la dernière release de `Alln13k/Cykit`, récupère son fichier `latest.json`, compare sa version à celle installée et conserve le paquet proposé côté Rust. L’interface ne peut pas fournir une URL de téléchargement ou une commande d’installation.
+Cykit utilise le plugin updater Tauri. Le backend télécharge le manifeste public `https://github.com/Alln13k/Cykit/releases/latest/download/latest.json`, compare sa version à celle installée et conserve le paquet proposé côté Rust. L’interface ne peut pas fournir une URL de téléchargement ou une commande d’installation.
 
-Seuls les fichiers d’assets de ce dépôt sont acceptés comme source. Les requêtes utilisent HTTPS, des délais et des limites de taille pour les métadonnées. Le téléchargement est vérifié avec la clé publique embarquée avant toute installation; la signature doit couvrir la version annoncée. L’accès GitHub privé se configure dans À propos. Le jeton est gardé dans le coffre Windows et les en-têtes d’authentification sont marqués sensibles; aucun secret n’est stocké dans SQLite. Le client HTTP retire l’authentification lors d’une redirection vers un autre hôte.
+Seuls les fichiers des releases de ce dépôt sont acceptés comme source. Les requêtes utilisent HTTPS, des délais et des limites de taille pour les métadonnées. Le téléchargement est vérifié avec la clé publique embarquée avant toute installation; la signature doit couvrir la version annoncée. L’application n’utilise aucun jeton GitHub. Au premier contrôle après migration depuis 0.8.0, l’ancienne entrée du coffre réservée aux mises à jour est supprimée sans lire son contenu. Les clés Root-Me restent indépendantes.
 
 La vérification s’effectue au démarrage et sur demande. Une absence de release, un accès refusé ou une coupure réseau n’empêchent pas d’utiliser Cykit. Avant une installation, enregistrer les notes et fermer les terminaux. L’installateur ferme l’application sous Windows. Les installations d’outils et les mises à jour partagent un verrou.
 
@@ -24,6 +24,6 @@ Après tests, committer et pousser la version sur main. Le script de publication
 python scripts/publish-release.py src-tauri/target/release/bundle/nsis --publish
 ```
 
-Il crée d’abord un brouillon, téléverse l’installateur et sa signature, fabrique `latest.json` avec l’identifiant d’asset GitHub exact, ajoute les sommes SHA-256 et publie après contrôle des quatre fichiers. Sans `--publish`, le résultat reste un brouillon. Une release existante n’est jamais écrasée automatiquement.
+Il crée d’abord un brouillon, téléverse l’installateur et sa signature, fabrique `latest.json` avec l’URL publique de téléchargement, ajoute les sommes SHA-256 et publie après contrôle des quatre fichiers. Sans `--publish`, le résultat reste un brouillon. Une release existante n’est jamais écrasée automatiquement. L’authentification du mainteneur sert uniquement à publier, jamais à télécharger depuis l’application.
 
 Le manifeste publié ne contient que la cible Windows x64 réellement compilée. La prise en charge Linux de l’updater et du coffre doit être validée avant d’ajouter des paquets Linux à une release. La signature Tauri des mises à jour est distincte d’Authenticode.

@@ -1,6 +1,6 @@
 # Cykit
 
-Les installateurs sont disponibles dans les [releases GitHub](https://github.com/Alln13k/Cykit/releases). À partir de la version 0.8.0, Cykit vérifie les mises à jour au démarrage et propose un bouton dans À propos. Le dépôt privé exige un accès GitHub configuré dans ce panneau. Voir [le fonctionnement et la publication des mises à jour](docs/updates.md).
+Les installateurs sont disponibles dans les [releases GitHub](https://github.com/Alln13k/Cykit/releases). Cykit vérifie les mises à jour au démarrage et propose un bouton dans À propos. À partir de la version 0.8.1, les mises à jour publiques ne demandent aucun jeton GitHub ni configuration. Voir [le fonctionnement et la publication des mises à jour](docs/updates.md).
 
 Cykit est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. L’interface propose le français et l’anglais. Les sessions et les préférences sont stockées dans l’espace de données local de Cykit, dans une base SQLite. Au premier démarrage, Cykit copie la base de l’installation précédente vers son nouvel espace de données et conserve l’original.
 

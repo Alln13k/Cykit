@@ -111,8 +111,17 @@ try {
   await click("nav a[href='#a-propos']");
   await expectHeading("À propos", "About");
   assert.ok(await evaluate("Array.from(document.querySelectorAll('main button')).some(button => ['Vérifier les mises à jour', 'Check for updates'].includes(button.textContent))"));
-  assert.ok(await evaluate("Boolean(document.querySelector('main input[type=password]'))"));
-  console.log("Panneau des mises à jour et accès privé GitHub vérifiés");
+  assert.equal(await evaluate("Boolean(document.querySelector('main input[type=password]'))"), false);
+  console.log("Panneau des mises à jour publiques sans jeton vérifié");
+  if (process.argv.includes("--updates-current")) {
+    try {
+      await eventually(async () => await evaluate("Array.from(document.querySelectorAll('main [role=status]')).some(element => /Cykit (est à jour|is up to date)/.test(element.textContent))"), 30000);
+    } catch (error) {
+      console.error("État updater:", await evaluate("Array.from(document.querySelectorAll('main [role=status]')).map(element => element.textContent)"));
+      throw error;
+    }
+    console.log("Vérification publique de version réussie sans authentification");
+  }
   const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   await eventually(async () => (await evaluate("document.querySelector('.about dd')?.textContent")) === `v${version}`);
   console.log(`Version native vérifiée : v${version}`);

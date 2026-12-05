@@ -76,8 +76,8 @@ def main():
     upload(signature, "text/plain")
     manifest = {
         "version": version,
-        "notes": "Mises à jour signées depuis GitHub, identité Cykit et conservation des données locales.",
-        "platforms": {"windows-x86_64": {"url": exe_asset["url"], "signature": signature.read_text().strip()}},
+        "notes": "Mises à jour publiques sans jeton GitHub, avec vérification des signatures.",
+        "platforms": {"windows-x86_64": {"url": exe_asset["browser_download_url"], "signature": signature.read_text().strip()}},
     }
     manifest_path = bundle / "latest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

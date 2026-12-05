@@ -7,8 +7,6 @@
   "permissions": [
     "allow-update-check",
     "allow-update-install",
-    "allow-update-token-save",
-    "allow-update-token-delete",
     "core:app:allow-version",
     "core:window:allow-close",
     "core:window:allow-minimize",

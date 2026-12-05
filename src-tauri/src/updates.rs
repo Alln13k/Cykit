@@ -1,24 +1,14 @@
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::{io::Read, sync::Mutex, time::Duration};
 use tauri::{async_runtime::spawn_blocking, AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
-use zeroize::Zeroizing;
 
 const API: &str = "https://api.github.com/repos/Alln13k/Cykit";
-const TOKEN: &str = "io.github.alln13k.cykit:github-updates";
+const MANIFEST: &str = "https://github.com/Alln13k/Cykit/releases/latest/download/latest.json";
 
 #[derive(Default)]
 pub struct Updates(pub Mutex<Option<Update>>);
 
-#[derive(Deserialize)]
-struct Asset {
-    name: String,
-    url: String,
-}
-#[derive(Deserialize)]
-struct Release {
-    assets: Vec<Asset>,
-}
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateInfo {
@@ -27,28 +17,33 @@ pub struct UpdateInfo {
 }
 
 fn safe_asset(url: &str) -> bool {
-    url.strip_prefix(&format!("{API}/releases/assets/"))
+    if url
+        .strip_prefix(&format!("{API}/releases/assets/"))
         .is_some_and(|id| !id.is_empty() && id.bytes().all(|c| c.is_ascii_digit()))
-}
-
-fn read_token() -> Result<Option<Zeroizing<Vec<u8>>>, String> {
-    #[cfg(windows)]
     {
-        crate::vault::read(TOKEN)
+        return true;
     }
-    #[cfg(not(windows))]
-    {
-        Ok(None)
-    }
+    let Some(path) = url.strip_prefix("https://github.com/Alln13k/Cykit/releases/download/") else {
+        return false;
+    };
+    let parts: Vec<_> = path.split('/').collect();
+    parts.len() == 2
+        && parts.iter().all(|part| {
+            !part.is_empty()
+                && *part != "."
+                && *part != ".."
+                && part
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-' | b'_'))
+        })
 }
 
 fn json_response(
     client: &reqwest::blocking::Client,
     url: &str,
-    token: Option<&str>,
     asset: bool,
 ) -> Result<serde_json::Value, String> {
-    let mut request = client.get(url).header(
+    let request = client.get(url).header(
         "Accept",
         if asset {
             "application/octet-stream"
@@ -56,9 +51,6 @@ fn json_response(
             "application/vnd.github+json"
         },
     );
-    if let Some(token) = token {
-        request = request.bearer_auth(token);
-    }
     let response = request.send().map_err(|_| "updateNetworkError")?;
     match response.status().as_u16() {
         401 | 403 => return Err("updateAccessDenied".into()),
@@ -84,45 +76,25 @@ pub async fn update_check(app: AppHandle) -> Result<Option<UpdateInfo>, String> 
         .0
         .lock()
         .map_err(|_| "updateUnavailable")? = None;
-    let (manifest, token) = spawn_blocking(|| {
-        let token = read_token()?;
-        let value = token
-            .as_ref()
-            .map(|t| std::str::from_utf8(t).map_err(|_| "updateAccessDenied"))
-            .transpose()?;
+    let manifest = spawn_blocking(|| {
+        // Remove the obsolete credential without reading it or delaying public access on errors.
+        #[cfg(windows)]
+        let _ = crate::vault::delete("io.github.alln13k.cykit:github-updates");
         let client = reqwest::blocking::Client::builder()
             .https_only(true)
             .user_agent("Cykit Updater")
             .timeout(Duration::from_secs(20))
             .build()
             .map_err(|_| "updateNetworkError")?;
-        let release: Release = serde_json::from_value(json_response(
-            &client,
-            &format!("{API}/releases/latest"),
-            value,
-            false,
-        )?)
-        .map_err(|_| "updateInvalidManifest")?;
-        let asset = release
-            .assets
-            .iter()
-            .find(|a| a.name == "latest.json" && safe_asset(&a.url))
-            .ok_or("updateManifestMissing")?;
-        let manifest = json_response(&client, &asset.url, value, true)?;
-        Ok::<_, String>((manifest, token))
+        json_response(&client, MANIFEST, false)
     })
     .await
     .map_err(|_| "updateUnavailable")??;
-    let mut builder = app.updater_builder().timeout(Duration::from_secs(120));
-    if let Some(token) = token {
-        let mut header =
-            reqwest::header::HeaderValue::from_bytes(&[b"Bearer ", token.as_slice()].concat())
-                .map_err(|_| "updateAccessDenied")?;
-        header.set_sensitive(true);
-        builder = builder
-            .header("Authorization", header)
-            .map_err(|_| "updateAccessDenied")?;
-    }
+    let builder = app
+        .updater_builder()
+        .endpoints(vec![MANIFEST.parse().map_err(|_| "updateUnavailable")?])
+        .map_err(|_| "updateUnavailable")?
+        .timeout(Duration::from_secs(120));
     let update = builder
         .build()
         .map_err(|_| "updateUnavailable")?
@@ -177,29 +149,6 @@ pub async fn update_install(app: AppHandle, confirmed: bool) -> Result<(), Strin
     }
 }
 
-#[tauri::command]
-pub async fn update_token_save(token: String) -> Result<(), String> {
-    let token = Zeroizing::new(token);
-    if token.is_empty()
-        || token.len() > 1024
-        || !token
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || c == b'_')
-    {
-        return Err("updateInvalidToken".into());
-    }
-    spawn_blocking(move || crate::vault::write(TOKEN, token.as_bytes()))
-        .await
-        .map_err(|_| "vaultUnavailable".to_owned())?
-}
-
-#[tauri::command]
-pub async fn update_token_delete() -> Result<(), String> {
-    spawn_blocking(|| crate::vault::delete(TOKEN))
-        .await
-        .map_err(|_| "vaultUnavailable".to_owned())?
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -236,27 +185,27 @@ mod tests {
             ("200 OK", "broken json", "updateInvalidManifest"),
         ] {
             assert_eq!(
-                json_response(&client, &serve(status, body), None, false).unwrap_err(),
+                json_response(&client, &serve(status, body), false).unwrap_err(),
                 expected
             );
         }
-        assert!(json_response(&client, &serve("200 OK", r#"{"assets":[]}"#), None, false).is_ok());
+        assert!(json_response(&client, &serve("200 OK", r#"{"assets":[]}"#), false).is_ok());
         assert_eq!(
-            json_response(
-                &client,
-                &serve("200 OK", &"x".repeat(1_048_577)),
-                None,
-                true
-            )
-            .unwrap_err(),
+            json_response(&client, &serve("200 OK", &"x".repeat(1_048_577)), true).unwrap_err(),
             "updateInvalidManifest"
         );
     }
     #[test]
     fn download_urls_are_limited_to_this_repositories_assets() {
         assert!(safe_asset(&format!("{API}/releases/assets/123")));
+        assert!(safe_asset(
+            "https://github.com/Alln13k/Cykit/releases/download/v0.8.1/Cykit_0.8.1_x64-setup.exe"
+        ));
         for value in [
             "https://evil.example/123",
+            "https://github.com/other/Cykit/releases/download/v0.8.1/setup.exe",
+            "https://github.com/Alln13k/Cykit/releases/download/../setup.exe",
+            "https://github.com/Alln13k/Cykit/releases/download/v0.8.1/setup.exe?x=1",
             "https://api.github.com/repos/other/repo/releases/assets/123",
             "https://api.github.com/repos/Alln13k/Cykit/releases/assets/123?x=1",
             "https://api.github.com/repos/Alln13k/Cykit/releases/assets/",
