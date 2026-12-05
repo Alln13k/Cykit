@@ -110,7 +110,7 @@ function App() {
       <aside className="sidebar pane">
         <WindowControls labels={labels} />
         <a className="brand" href="#accueil" aria-label={labels.brand}>
-          <img className="brand-mark" src="/cykit-mark.svg" alt="" />
+          <img className="brand-mark" src="/cykit-mark.png" alt="" />
           Cykit
         </a>
         <PageSearch labels={labels} onNavigate={() => content.current?.focus()} />
