@@ -18,4 +18,4 @@ La clé Root-Me réelle de l’utilisateur n’a pas été lue ni modifiée. Win
 
 ## Suite
 
-La prochaine phase portera sur WSL2 et Kali Linux après validation de l’utilisateur. Aucun installateur ni release n’a été publié pendant la phase 1. Le dossier de travail actuel ne contient pas les métadonnées Git nécessaires à un push ou à une publication.
+La prochaine phase portera sur WSL2 et Kali Linux après validation de l’utilisateur. La phase 1 a été publiée sur la branche `main` du dépôt Cykit. Aucun installateur ni release n’a été publié pendant cette phase.
