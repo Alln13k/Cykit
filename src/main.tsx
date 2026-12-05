@@ -13,6 +13,7 @@ import { PreferencesPage } from "./PreferencesPage.tsx";
 import { Sessions } from "./Sessions.tsx";
 import { WindowControls } from "./WindowControls.tsx";
 import "./style.css";
+import { Updates } from "./Updates.tsx";
 
 const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: FolderKanban, "a-propos": Info, reglages: Settings };
 
@@ -123,6 +124,7 @@ function App() {
       <main className="stage pane" ref={content} tabIndex={-1}>
         <div className="stage-drag" data-tauri-drag-region />
         <div className="page">
+          <Updates english={locale === "en"} expanded={route === "a-propos"} />
           {backgroundNotices.length > 0 && <div role="status" className="about pane">{backgroundNotices.map((notice, index) => <p key={index}>{notice}</p>)}</div>}
           {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
           <div hidden={route !== "espaces"}><Sessions labels={labels} notifications={preferences?.notifications ?? true} /></div>

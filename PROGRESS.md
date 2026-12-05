@@ -1,5 +1,11 @@
 # Progression Cykit
 
+## Version 0.8.0 — Mises à jour
+
+Vérification GitHub au démarrage et depuis À propos, installation confirmée avec signature liée à la version et accès facultatif aux releases privées via le coffre Windows. Windows x64 est la seule cible de publication actuelle.
+
+Validation : 20 tests Rust et 4 tests TypeScript réussis, Clippy et formatage réussis, compilation NSIS, smoke test WebView2 avec panneau de mises à jour. La signature de l’installateur 0.8.0 a été vérifiée indépendamment; un fichier modifié est refusé. L’installation automatique d’une future version sur une version précédente reste à valider lors de la prochaine release.
+
 ## Phase 1 — Identité et renommage
 
 Terminée : nom et métadonnées Cykit, textes d’interface et documentation renommés; logo vectoriel, icône PNG et icône Windows remplacés. Les sessions, notes et préférences sont copiées vers le nouvel emplacement SQLite au premier démarrage, en conservant la base source. La clé Root-Me migre vers la nouvelle entrée du coffre Windows lors de sa première lecture.

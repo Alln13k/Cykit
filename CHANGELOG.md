@@ -1,5 +1,27 @@
 # Journal des versions
 
+## 0.8.0
+
+- Identité Cykit et nouvelle icône de drapeau noir en 3D.
+- Mises à jour GitHub : détection au démarrage, vérification manuelle et installation confirmée depuis À propos.
+- Paquets signés avec vérification cryptographique liée à la version et téléchargements limités aux assets de Alln13k/Cykit.
+- Jeton facultatif conservé dans le coffre Windows pour les releases privées.
+- Migration de la base locale et du secret Root-Me de l’installation précédente.
+- Release Windows x64 avec installateur NSIS, signature, manifeste de mise à jour et SHA-256.
+
+### Validation
+
+- 20 tests Rust et 4 tests TypeScript réussis; tests du coffre interactif ignorés dans la suite standard.
+- Build de l’interface et installateur Windows; smoke test WebView2 sur la version 0.8.0.
+- Erreurs GitHub et limite de taille des métadonnées couvertes par serveur HTTP local.
+
+### Limites
+
+- Première installation manuelle nécessaire pour disposer du système de mise à jour.
+- Dépôt privé : accès GitHub autorisé nécessaire pour télécharger la release.
+- Installateur sans certificat Authenticode. Aucun paquet Linux publié dans cette release.
+- Pas d’intégration WSL2 dans cette version.
+
 ## 0.7.0
 
 - Intégration Root-Me facultative : clé conservée dans le coffre Windows, aperçu de challenge demandé explicitement, puis création confirmée d’une nouvelle session.

@@ -1,5 +1,9 @@
 fn main() {
     let permissions = tauri_build::AppManifest::new().commands(&[
+        "update_check",
+        "update_install",
+        "update_token_save",
+        "update_token_delete",
         "tool_install_plan",
         "tool_install",
         "tool_catalog",

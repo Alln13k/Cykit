@@ -196,6 +196,7 @@ pub async fn terminal_create(
         return Err("invalidSession");
     }
     spawn_blocking(move || {
+        let _guard = app.state::<crate::install::InstallState>().acquire()?;
         let db = open(&database_path(&app)?).map_err(|_| "storageUnavailable")?;
         let exists: bool = db
             .query_row(

@@ -110,6 +110,9 @@ try {
   assert.equal(await evaluate("document.querySelector('nav [aria-current=page]').getAttribute('href')"), "#espaces");
   await click("nav a[href='#a-propos']");
   await expectHeading("À propos", "About");
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('main button')).some(button => ['Vérifier les mises à jour', 'Check for updates'].includes(button.textContent))"));
+  assert.ok(await evaluate("Boolean(document.querySelector('main input[type=password]'))"));
+  console.log("Panneau des mises à jour et accès privé GitHub vérifiés");
   const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   await eventually(async () => (await evaluate("document.querySelector('.about dd')?.textContent")) === `v${version}`);
   console.log(`Version native vérifiée : v${version}`);

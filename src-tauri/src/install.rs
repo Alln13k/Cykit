@@ -12,12 +12,18 @@ use tauri::{async_runtime::spawn_blocking, State};
 #[derive(Default)]
 pub struct InstallState(Arc<AtomicBool>);
 impl InstallState {
+    pub fn acquire(&self) -> Result<BusyGuard, &'static str> {
+        self.0
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| "installationBusy")?;
+        Ok(BusyGuard(self.0.clone()))
+    }
     pub fn busy(&self) -> bool {
         self.0.load(Ordering::Acquire)
     }
 }
 
-struct BusyGuard(Arc<AtomicBool>);
+pub struct BusyGuard(Arc<AtomicBool>);
 impl Drop for BusyGuard {
     fn drop(&mut self) {
         self.0.store(false, Ordering::Release);

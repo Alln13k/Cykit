@@ -11,10 +11,13 @@ mod rootme;
 mod sessions;
 mod terminals;
 mod timer;
+mod updates;
 mod vault;
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Updates::default())
         .manage(terminals::Terminals::default())
         .manage(install::InstallState::default())
         .manage(rootme::RootMeState::default())
@@ -33,6 +36,10 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            updates::update_check,
+            updates::update_install,
+            updates::update_token_save,
+            updates::update_token_delete,
             install::tool_install_plan,
             install::tool_install,
             catalog::tool_catalog,
