@@ -1,4 +1,13 @@
-Cykit 0.10.1 améliore la Toolbox avec les logos locaux des outils et une mise en page responsive qui évite les chevauchements.
+Cykit 0.11.0 ajoute Cykit Assistant, le copilote Groq intégré à l’application.
+
+- Configuration Groq avec clé personnelle stockée dans le coffre Windows et test de connexion.
+- Conversations locales SQLite, streaming des réponses, Markdown, code copiable et historique.
+- Contexte choisi pour l’environnement, les outils installés et une session CTF.
+- 16 fonctions contrôlées pour consulter la Toolbox, préparer des actions et lire les données partagées.
+- Confirmation obligatoire avant installation d’un outil, ouverture d’un terminal ou ajout d’une note.
+- Aucun accès shell arbitraire, aucune exécution réseau automatique et limites de flux côté Rust.
+
+Cykit 0.10.1 améliorait la Toolbox avec les logos locaux des outils et une mise en page responsive qui évite les chevauchements.
 
 - 75 fiches affichent désormais une identité visuelle locale, sans requête réseau à l’ouverture.
 - Les outils sans logo autonome reprennent explicitement la marque de leur projet parent (par exemple TShark/Wireshark ou Ncat/Nmap).
@@ -20,4 +29,4 @@ Validation : 32 tests Rust réussis, 2 tests réseau ignorés, 7 tests TypeScrip
 
 Limites : les installations privilégiées WSL/Kali sur une machine vierge et les installations des 75 paquets n’ont pas été exécutées pendant cette validation. Les paquets doivent être présents dans les sources du gestionnaire; aucun succès n’est affiché sans détection finale. Une seule installation à la fois, sans interruption forcée pendant la configuration des paquets. Les outils graphiques Linux demandent WSLg ou une session graphique. Les nouvelles pages sont en français. Voir [le fonctionnement et les limites](https://github.com/Alln13k/Cykit/blob/main/docs/toolkit.md).
 
-Installateur Windows x64 : `Cykit_0.10.1_x64-setup.exe`. La mise à jour est proposée directement dans Cykit, sans jeton GitHub, avec vérification cryptographique du paquet. L’installateur ne possède pas de certificat Authenticode.
+Installateur Windows x64 : `Cykit_0.11.0_x64-setup.exe`. La mise à jour est proposée directement dans Cykit, sans jeton GitHub, avec vérification cryptographique du paquet. L’installateur ne possède pas de certificat Authenticode.
