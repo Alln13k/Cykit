@@ -60,7 +60,7 @@ pub async fn tool_catalog(
 
 #[tauri::command]
 pub async fn tool_favorite(app: AppHandle, id: String, favorite: bool) -> Result<(), &'static str> {
-    if !tools().iter().any(|tool| tool.id == id) {
+    if crate::toolbox::get(&id).is_err() {
         return Err("invalidTool");
     }
     let path = database_path(&app)?;

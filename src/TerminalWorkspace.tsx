@@ -5,11 +5,11 @@ import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef, useState } from "react";
 import type { Copy } from "./copy.ts";
 
-type Layout = { kind: string; x: number; y: number; width: number; height: number };
+type Layout = { kind: string; cwd?: string; x: number; y: number; width: number; height: number };
 type WindowInfo = Layout & { id: number };
 type Output = { data: number[]; truncated: boolean; exited: boolean };
 
-function TerminalPane({ item, onMove, onSize, onClose, labels }: {
+export function TerminalPane({ item, onMove, onSize, onClose, labels }: {
   item: WindowInfo;
   onMove: (x: number, y: number) => void;
   onSize: (width: number, height: number) => void;
@@ -17,6 +17,7 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
   labels: Copy;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const instance = useRef<Terminal>(null);
   const dragOffset = useRef({ x: 0, y: 0 });
   const [problem, setProblem] = useState(false);
   const labelsRef = useRef(labels);
@@ -33,6 +34,7 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
       fontFamily: '"Cascadia Mono", Consolas, monospace',
       theme: { background: "#181c25", foreground: "#edf0f5" },
     });
+    instance.current = terminal;
     const fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(host.current);
@@ -99,6 +101,7 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
       window.removeEventListener("cykit-appearance-changed", applyTheme);
       input.dispose();
       terminal.dispose();
+      instance.current = null;
     };
   }, [item.id]);
 
@@ -117,7 +120,9 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
           );
         }
       }}>
-        <strong>{item.kind === "cmd" ? "CMD" : item.kind === "powershell" || navigator.userAgent.includes("Windows") ? "PowerShell" : "Shell"} · {item.id}</strong>
+        <strong>{item.kind.startsWith("wsl:") ? item.kind.slice(4) : item.kind === "cmd" ? "CMD" : item.kind === "powershell" || navigator.userAgent.includes("Windows") ? "PowerShell" : "Shell"} · {item.id}</strong>
+        <button type="button" title="Copier la sélection" onClick={() => { const text = instance.current?.getSelection(); if (text) void navigator.clipboard.writeText(text).catch(() => setProblem(true)); }}>Copier</button>
+        <button type="button" title="Coller dans le terminal" onClick={() => { void navigator.clipboard.readText().then(text => instance.current?.paste(text)).catch(() => setProblem(true)); }}>Coller</button>
         <button type="button" aria-label={labels.terminalClose} onClick={onClose}>×</button>
       </div>
       {problem && <p role="alert">{labels.terminalError}</p>}
@@ -130,6 +135,12 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
   const [windows, setWindows] = useState<Record<number, WindowInfo[]>>({});
   const [busy, setBusy] = useState(false);
   const [shell, setShell] = useState("system");
+  const [distributions, setDistributions] = useState<{ id: string; name: string }[]>([]);
+  const [cwd, setCwd] = useState("");
+  useEffect(() => {
+    void invoke<{ environments: { id: string; name: string }[] }>("environment_inventory").then(i => setDistributions(i.environments.filter(e => e.id.startsWith("wsl:")))).catch(() => {});
+    void invoke<{ environment: string; terminal: string; cwd: string }>("environment_settings", { settings: null }).then(s => { setShell(s.environment === "local" ? s.terminal : s.environment); setCwd(s.cwd); }).catch(() => {});
+  }, []);
   const windowsPlatform = navigator.userAgent.includes("Windows");
   const [error, setError] = useState(false);
   const [closing, setClosing] = useState<{ owner: number; id: number }>();
@@ -156,7 +167,7 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
         const entries = await invoke<Layout[]>("terminal_layout_load", { sessionId });
         const restored: WindowInfo[] = [];
         for (const entry of entries) {
-          const id = await invoke<number>("terminal_create", { sessionId, kind: entry.kind });
+          const id = await invoke<number>("terminal_create", { sessionId, kind: entry.kind, cwd: entry.cwd ?? null });
           created.push(id);
           restored.push({ ...entry, id });
         }
@@ -183,7 +194,7 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       for (const [owner, panes] of Object.entries(windows)) {
-        const entries = panes.map(({ kind, x, y, width, height }) => ({ kind, x, y, width, height }));
+        const entries = panes.map(({ kind, cwd, x, y, width, height }) => ({ kind, cwd: cwd ?? "", x, y, width, height }));
         saves.current = saves.current.then(() => invoke<void>("terminal_layout_save", { sessionId: Number(owner), entries }))
           .catch(() => { if (alive.current) setError(true); });
       }
@@ -195,10 +206,10 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
     setBusy(true);
     setError(false);
     try {
-      const id = await invoke<number>("terminal_create", { sessionId, kind: shell });
+      const id = await invoke<number>("terminal_create", { sessionId, kind: shell, cwd });
       setWindows((previous) => {
         const current = previous[sessionId] ?? [];
-        return { ...previous, [sessionId]: [...current, { id, kind: shell, x: (current.length % 2) * 360, y: Math.floor(current.length / 2) * 220, width: 350, height: 210 }] };
+        return { ...previous, [sessionId]: [...current, { id, kind: shell, cwd, x: (current.length % 2) * 360, y: Math.floor(current.length / 2) * 220, width: 350, height: 210 }] };
       });
     } catch {
       setError(true);
@@ -246,7 +257,9 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
         <h2>{labels.terminals}</h2>
         <label className="field terminal-shell">{labels.nav.accueil === "Home" ? "Shell" : "Interpréteur"}<select value={shell} onChange={(event) => setShell(event.target.value)}>
           {windowsPlatform ? <><option value="system">PowerShell</option><option value="cmd">CMD</option></> : <option value="system">Shell</option>}
+          {distributions.map(d => <option key={d.id} value={d.id}>{d.name} (WSL)</option>)}
         </select></label>
+        <label className="field">Dossier de travail<input value={cwd} onChange={event => setCwd(event.target.value)} placeholder="Dossier absolu, vide = défaut du shell" /></label>
         <button type="button" className="secondary" disabled={busy || loadingSessions.has(sessionId) || !Object.hasOwn(windows, sessionId)} onClick={() => void create()}>{labels.terminalNew}</button>
         {items.length > 1 && <><button type="button" className="secondary" onClick={() => arrange(false)}>{labels.terminalSide}</button><button type="button" className="secondary" onClick={() => arrange(true)}>{labels.terminalStack}</button></>}
       </div>

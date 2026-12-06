@@ -76,7 +76,7 @@ def main():
     upload(signature, "text/plain")
     manifest = {
         "version": version,
-        "notes": "Thèmes Worket clair/sombre/système, thème personnalisé, sauvegardes locales et réglages de mise à jour.",
+        "notes": notes,
         "platforms": {"windows-x86_64": {"url": f"https://github.com/{REPO}/releases/download/{tag}/{installer.name}", "signature": signature.read_text().strip()}},
     }
     manifest_path = bundle / "latest.json"

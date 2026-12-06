@@ -87,7 +87,7 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
             INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
             PRAGMA user_version = 1;",
         )?,
-        1..=8 => {}
+        1..=9 => {}
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if schema < 2 {
@@ -161,6 +161,9 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
         let value = serde_json::to_string(&appearance)
             .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
         transaction.execute("UPDATE preferences SET appearance=?1 WHERE id=1", [value])?;
+    }
+    if schema < 9 {
+        transaction.execute_batch("ALTER TABLE terminal_layouts RENAME TO terminal_layouts_old; CREATE TABLE terminal_layouts(session_id INTEGER NOT NULL REFERENCES ctf_sessions(id) ON DELETE CASCADE,position INTEGER NOT NULL,x INTEGER NOT NULL,y INTEGER NOT NULL,width INTEGER NOT NULL,height INTEGER NOT NULL,kind TEXT NOT NULL DEFAULT 'system',cwd TEXT NOT NULL DEFAULT '',PRIMARY KEY(session_id,position)); INSERT INTO terminal_layouts(session_id,position,x,y,width,height,kind) SELECT session_id,position,x,y,width,height,kind FROM terminal_layouts_old; DROP TABLE terminal_layouts_old; PRAGMA user_version=9;")?;
     }
     transaction.commit()?;
     Ok(connection)
@@ -239,6 +242,60 @@ mod tests {
     use super::*;
 
     #[test]
+    fn schema8_upgrade_preserves_workspaces_and_layouts() {
+        let temporary = tempfile::tempdir().unwrap();
+        let path = temporary.path().join("v8.sqlite3");
+        let db = open(&path).unwrap();
+        let before = read(&db).unwrap();
+        db.execute_batch("INSERT INTO ctf_sessions(id,title,target,objective,created_at,elapsed_seconds) VALUES(1,'Saved CTF','lab','notes',123,456);
+            INSERT INTO session_notes VALUES(1,'Important notes',123);
+            INSERT INTO tool_favorites VALUES('wireshark');
+            DROP TABLE terminal_layouts;
+            CREATE TABLE terminal_layouts(session_id INTEGER NOT NULL REFERENCES ctf_sessions(id) ON DELETE CASCADE,position INTEGER NOT NULL,x INTEGER NOT NULL,y INTEGER NOT NULL,width INTEGER NOT NULL,height INTEGER NOT NULL,kind TEXT NOT NULL DEFAULT 'system' CHECK(kind IN ('system','powershell','cmd')),PRIMARY KEY(session_id,position));
+            INSERT INTO terminal_layouts VALUES(1,0,10,20,350,210,'cmd');
+            CREATE TABLE rootme_test_payload(key TEXT PRIMARY KEY,value TEXT);
+            INSERT INTO rootme_test_payload VALUES('cache','untouched');
+            PRAGMA user_version=8;").unwrap();
+        drop(db);
+        let db = open(&path).unwrap();
+        assert_eq!(read(&db).unwrap(), before);
+        let layout: (String, String, i32, i32) = db
+            .query_row("SELECT kind,cwd,x,y FROM terminal_layouts", [], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })
+            .unwrap();
+        assert_eq!(layout, ("cmd".into(), "".into(), 10, 20));
+        assert_eq!(
+            db.query_row("SELECT content FROM session_notes", [], |r| r
+                .get::<_, String>(0))
+                .unwrap(),
+            "Important notes"
+        );
+        assert_eq!(
+            db.query_row("SELECT elapsed_seconds FROM ctf_sessions", [], |r| r
+                .get::<_, i64>(0))
+                .unwrap(),
+            456
+        );
+        assert_eq!(
+            db.query_row("SELECT value FROM rootme_test_payload", [], |r| r
+                .get::<_, String>(0))
+                .unwrap(),
+            "untouched"
+        );
+        db.execute(
+            "UPDATE terminal_layouts SET kind='wsl:kali-linux',cwd='/home/ctf'",
+            [],
+        )
+        .unwrap();
+        assert_eq!(
+            db.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
+                .unwrap(),
+            "ok"
+        );
+    }
+
+    #[test]
     fn migrates_existing_preferences_without_losing_them() {
         let temporary = tempfile::tempdir().unwrap();
         let path = temporary.path().join("old.sqlite3");
@@ -264,7 +321,7 @@ mod tests {
         let version: u32 = migrated
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 8);
+        assert_eq!(version, 9);
         let count: u32 = migrated
             .query_row("SELECT COUNT(*) FROM ctf_sessions", [], |row| row.get(0))
             .unwrap();

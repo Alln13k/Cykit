@@ -194,6 +194,78 @@ try {
   await eventually(async () => (await evaluate("document.documentElement.dataset.appTheme")) === nextTheme);
   await restoreAppearance();
   console.log("Galerie Worket et enregistrement automatique du thème vérifiés");
+  if (process.argv.includes("--toolkit")) {
+    await click("nav a[href='#outils']");
+    await eventually(async () => (await evaluate("document.querySelectorAll('.toolkit-grid article').length")) >= 75, 45000);
+    const catalog = await evaluate("window.__TAURI_INTERNALS__.invoke('toolbox_catalog')");
+    assert.equal(new Set(catalog.map(t => t.id)).size, catalog.length);
+    for (const id of ["nmap","burpsuite","sherlock","hashcat","ghidra","wsl"]) assert.ok(catalog.some(t => t.id === id), id);
+    await evaluate(`(() => { const input=document.querySelector('.toolkit-toolbar input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Wireshark'); input.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+    await eventually(async () => (await evaluate("document.querySelectorAll('.toolkit-grid article').length")) === 1);
+    await evaluate("document.querySelector('.toolkit-grid article button:not(.tool-favorite)').click()");
+    await eventually(async () => await evaluate("document.querySelector('dialog.toolkit-dialog').open"));
+    assert.ok(await evaluate("document.querySelector('dialog.toolkit-dialog').textContent.includes('Wireshark')"));
+    await evaluate("document.querySelector('dialog.toolkit-dialog').close()");
+    const favoriteBefore = await evaluate("window.__TAURI_INTERNALS__.invoke('toolbox_favorites')");
+    await evaluate("document.querySelector('.tool-favorite').click()");
+    await eventually(async () => (await evaluate("window.__TAURI_INTERNALS__.invoke('toolbox_favorites').then(f=>f.includes('wireshark'))")) !== favoriteBefore.includes("wireshark"));
+    await evaluate(`window.__TAURI_INTERNALS__.invoke('tool_favorite',{id:'wireshark',favorite:${favoriteBefore.includes("wireshark")}})`);
+    await evaluate(`(() => { const input=document.querySelector('.toolkit-toolbar input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,''); input.dispatchEvent(new Event('input',{bubbles:true})); const select=Array.from(document.querySelectorAll('.toolkit label')).find(l=>l.textContent.startsWith('Catégorie')).querySelector('select'); select.value='network'; select.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+    await eventually(async () => (await evaluate("document.querySelectorAll('.toolkit-grid article').length")) === catalog.filter(t=>t.category==='network').length);
+    if (process.env.Cykit_THEME_IMAGE) await writeFile(`${process.env.Cykit_THEME_IMAGE}-catalog.png`, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    await send("Emulation.setDeviceMetricsOverride",{width:650,height:720,deviceScaleFactor:1,mobile:false});
+    assert.ok(await evaluate("document.querySelector('.toolkit-grid').scrollWidth <= document.querySelector('.toolkit-grid').clientWidth + 1"));
+    await send("Emulation.clearDeviceMetricsOverride");
+    const detected = await evaluate("window.__TAURI_INTERNALS__.invoke('toolbox_detect',{environment:'local',id:'windows-powershell'})");
+    assert.equal(detected[0].installed,true);
+    assert.ok(detected[0].version);
+    const protectedCalls = [
+      "installation_start',{id:'nmap',environment:'local',action:'install',manager:'auto',confirmed:false}",
+      "toolbox_plan',{id:'nmap; injected',environment:'local',action:'install',manager:'auto'}",
+      "wsl_execute',{action:'distro-delete',environment:'local',confirmed:false,typedName:''}",
+      "toolbox_detect',{environment:'local',id:'../arbitrary'}",
+    ];
+    for (const call of protectedCalls) assert.equal(await evaluate(`window.__TAURI_INTERNALS__.invoke('${call}).then(()=>false,()=>true)`),true);
+    const settings = await evaluate("window.__TAURI_INTERNALS__.invoke('environment_settings',{settings:null})");
+    const terminal = await evaluate("window.__TAURI_INTERNALS__.invoke('execution_terminal',{environment:'local',cwd:'',tool:null,terminal:'cmd'})");
+    try {
+      await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_write',{id:${terminal},data:[27,91,49,59,49,82]})`);
+      await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_write',{id:${terminal},data:${JSON.stringify([...Buffer.from("echo Cykit_TOOLKIT_SMOKE\r\n")])}})`);
+      let output="";
+      try { await eventually(async () => { const data=await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_read',{id:${terminal}})`); output+=Buffer.from(data.data).toString(); return output.includes("Cykit_TOOLKIT_SMOKE"); }); }
+      catch(error) { console.error("Sortie PTY:",output); throw error; }
+      await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_resize',{id:${terminal},cols:100,rows:30})`);
+    } finally { await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_close',{id:${terminal}})`); }
+    await click("nav a[href='#environnements']");
+    await eventually(async () => await evaluate("document.querySelector('.toolkit h1').innerText === 'Environnements Linux'"));
+    assert.ok(await evaluate("document.querySelector('.toolkit').textContent.includes('WSL2 et Kali Linux')"));
+    assert.equal(await evaluate(`window.__TAURI_INTERNALS__.invoke('environment_settings',{settings:{...${JSON.stringify(settings)},variables:{'INVALID;KEY':'x'}}}).then(()=>false,()=>true)`),true);
+    if (process.argv.includes("--wsl")) {
+      const inventory=await evaluate("window.__TAURI_INTERNALS__.invoke('environment_inventory')");
+      const distro=inventory.environments.find(e=>e.id.startsWith("wsl:") && e.name.toLowerCase().includes("kali"));
+      assert.ok(distro,"Une distribution Kali existante est nécessaire pour --wsl");
+      const env=JSON.stringify(distro.id);
+      const detection=await evaluate(`window.__TAURI_INTERNALS__.invoke('toolbox_detect',{environment:${env},id:'python3'})`);
+      assert.equal(detection[0].installed,true);
+      const aptPlan=await evaluate(`window.__TAURI_INTERNALS__.invoke('toolbox_plan',{id:'nmap',environment:${env},action:'install',manager:'apt'})`);
+      assert.equal(aptPlan.manager,"apt");
+      assert.ok(aptPlan.args.includes("nmap"));
+      const converted=await evaluate(`window.__TAURI_INTERNALS__.invoke('environment_path',{id:${env},path:'C:\\\\Users'})`);
+      assert.ok(converted.startsWith("/mnt/c/"),converted);
+      const id=await evaluate(`window.__TAURI_INTERNALS__.invoke('execution_terminal',{environment:${env},cwd:'/tmp',tool:null,terminal:'system'})`);
+      try {
+        await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_write',{id:${id},data:${JSON.stringify([...Buffer.from("\x1b[1;1Rprintf 'Cykit_WSL_NATIVE\\n'; pwd; uname -s\n")])}})`);
+        let output="";
+        await eventually(async()=>{ const data=await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_read',{id:${id}})`); output+=Buffer.from(data.data).toString(); return output.includes("Cykit_WSL_NATIVE")&&output.includes("/tmp")&&output.includes("Linux"); },25000);
+      } finally { await evaluate(`window.__TAURI_INTERNALS__.invoke('terminal_close',{id:${id}})`); }
+      assert.equal(await evaluate(`window.__TAURI_INTERNALS__.invoke('wsl_execute',{action:'distro-delete',environment:${env},confirmed:true,typedName:'NOT_THE_DISTRIBUTION'}).then(()=>false,()=>true)`),true);
+      console.log(`Kali WSL${distro.version} existant : détection Python, conversion de chemins, shell Linux PTY dans /tmp et protection de suppression vérifiés sans installation`);
+    }
+    await click("nav a[href='#installations']");
+    assert.ok(Array.isArray(await evaluate("window.__TAURI_INTERNALS__.invoke('installation_list')")));
+    if (process.env.Cykit_THEME_IMAGE) await writeFile(`${process.env.Cykit_THEME_IMAGE}-toolbox.png`, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    console.log(`Toolbox ${catalog.length} outils, filtres, favoris, version réelle, terminal PTY, protections IPC et pages WSL/installations vérifiés`);
+  }
   const fullscreen = ".traffic-fullscreen";
   await click(fullscreen);
   await eventually(async () => (await evaluate("document.querySelector('.traffic-fullscreen').getAttribute('aria-pressed')")) === "true");

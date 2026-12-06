@@ -36,3 +36,7 @@ Références officielles. [Prérequis Tauri](https://v2.tauri.app/start/prerequi
 - V0.9. Consolidation, scénarios de reprise et mesures de ressources. La V1 demande l’accord du mainteneur.
 
 Références officielles. [API des vues web Tauri](https://v2.tauri.app/reference/javascript/api/namespacewebview/) · [Permissions Tauri](https://v2.tauri.app/security/capabilities/) · [API Root-Me](https://api.www.root-me.org/)
+
+## Toolbox et exécution depuis 0.10.0
+
+Le catalogue `resources/tools.json` est chargé et validé par `toolbox.rs`. `environments.rs` résout les cibles réelles et les préférences, `execution.rs` borne les commandes de diagnostic, `package_adapters.rs` construit les plans approuvés, `jobs.rs` suit les PTY et persiste l’historique, `wsl.rs` encapsule les actions WSL. Les terminaux réutilisent `terminals.rs`. Les permissions IPC restent limitées à la fenêtre principale. Voir [le fonctionnement, les tests et les limites](toolkit.md).

@@ -1,21 +1,17 @@
-Cykit 0.9.0 reprend le système de thèmes et les réglages d’apparence de Worket.
+Cykit 0.10.0 ajoute la Toolbox, la gestion WSL / Kali Linux et le suivi des installations.
 
-- Huit thèmes complets : Graphite, Horizon, Océan, Forêt, Aurore, Sable, Minuit et Cerise.
-- Variantes claire et sombre, ou adaptation automatique au système.
-- Mon thème : couleurs principale et secondaire, teinte du fond, transparence du verre, arrondis et taille du texte.
-- Aperçu immédiat et enregistrement automatique de l’apparence.
-- Option de réduction de transparence et choix entre pastilles macOS et barre de titre native Windows.
-- Couleurs et taille des terminaux actualisées sans arrêter les processus.
-- Sauvegardes automatiques quotidiennes de la base SQLite, sauvegarde manuelle et nombre de copies conservées réglable.
-- Restauration confirmée au redémarrage, avec sauvegarde préalable de l’état actuel.
-- Option de vérification des mises à jour au démarrage.
+- 75 fiches : recherche, filtres, favoris, sources, exemples copiables, détection et lancement par environnement.
+- Plans d’installation confirmés : WinGet, APT/DPKG, pipx, Cargo, Git + pipx, Chocolatey et Scoop pour les paquets référencés.
+- Section Installations avec sortie réelle du processus, erreurs, temps écoulé, code de retour, vérification finale et historique SQLite.
+- Configuration WSL2 et installation officielle de Kali; diagnostic des prérequis, distribution par défaut, démarrage/arrêt/redémarrage, conversion WSL2, fichiers Linux et mises à jour APT.
+- Suppression de distribution protégée par la saisie de son nom exact, vérifiée côté Rust.
+- Terminaux Linux PTY dans les espaces CTF et le gestionnaire, choix du dossier, copie/collage et variables d’environnement de terminal.
+- Préférences d’environnement, de terminal, de gestionnaire et de densité des cartes.
 
-La migration conserve les sessions, notes, favoris, préférences et dispositions de terminaux. Une ancienne couleur d’accent personnalisée est reprise dans Mon thème. Les clés Root-Me restent dans le coffre Windows et ne sont pas incluses dans les sauvegardes SQLite.
+La migration SQLite 8 → 9 préserve les sessions, notes, chronomètres, favoris, thèmes et dispositions. Les clés Root-Me restent dans le coffre Windows. Les sauvegardes de schéma 8 restent restaurables.
 
-Installation : utiliser Mettre à jour depuis Cykit 0.8.1, ou lancer `Cykit_0.9.0_x64-setup.exe`. Depuis la version 0.8.0, installer manuellement cette version pour corriger l’ancienne configuration de l’updater.
+Validation : 32 tests Rust réussis, 2 tests réseau ignorés, 7 tests TypeScript, Clippy, formatage et compilation Windows. Le parcours WebView2 vérifie les fonctionnalités existantes, thèmes et sauvegardes, ainsi que le catalogue, les favoris, la détection et les protections IPC. Un Kali WSL2 existant sert aux tests réels de détection Python, plan APT, conversion de chemins et terminal Linux dans `/tmp`, sans installer ni supprimer de paquet.
 
-Validation : 23 tests Rust et 7 tests TypeScript, contrôle de formatage et Clippy, compilation Windows. Un parcours WebView2 sur un profil de validation distinct vérifie les palettes, les modes, l’éditeur personnalisé, les changements de barre de titre, l’enregistrement automatique et la création d’une sauvegarde. La restauration de données SQLite est couverte par un test d’instantané/restauration.
+Limites : les installations privilégiées WSL/Kali sur une machine vierge et les installations des 75 paquets n’ont pas été exécutées pendant cette validation. Les paquets doivent être présents dans les sources du gestionnaire; aucun succès n’est affiché sans détection finale. Une seule installation à la fois, sans interruption forcée pendant la configuration des paquets. Les outils graphiques Linux demandent WSLg ou une session graphique. Les nouvelles pages sont en français. Voir [le fonctionnement et les limites](https://github.com/Alln13k/Cykit/blob/main/docs/toolkit.md).
 
-Windows x64 uniquement pour cette release. La signature cryptographique de mise à jour est vérifiée; l’installateur ne dispose pas de certificat Authenticode. Les fichiers d’exercices et les clés du coffre ne sont pas copiés par les sauvegardes. Avant une restauration, enregistrer les notes et fermer les terminaux.
-
-La référence Worket et sa licence MIT sont incluses. Aucun module WSL2 ou Kali Linux n’est ajouté dans cette version.
+Installateur Windows x64 : `Cykit_0.10.0_x64-setup.exe`. La mise à jour est proposée directement dans Cykit, sans jeton GitHub, avec vérification cryptographique du paquet. L’installateur ne possède pas de certificat Authenticode.

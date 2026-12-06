@@ -1,10 +1,12 @@
 # Cykit
 
+La version 0.10.0 ajoute une [Toolbox de 75 outils, le gestionnaire WSL / Kali et le suivi des installations](docs/toolkit.md), avec détection par environnement, terminaux Linux réels et historique SQLite. Les méthodes disponibles sont vérifiées avant confirmation.
+
 Depuis la version 0.9.0, les réglages proposent les [thèmes et options d’apparence de Worket](docs/worket-themes.md) : huit palettes, clair/sombre/système, thème personnalisé, transparence, arrondis, texte et contrôles de fenêtre. Les sauvegardes locales de la base se gèrent dans Réglages.
 
 Les installateurs sont disponibles dans les [releases GitHub](https://github.com/Alln13k/Cykit/releases). Cykit vérifie les mises à jour au démarrage et propose un bouton dans À propos. À partir de la version 0.8.1, les mises à jour publiques ne demandent aucun jeton GitHub ni configuration. Voir [le fonctionnement et la publication des mises à jour](docs/updates.md).
 
-Cykit est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. L’interface propose le français et l’anglais. Les sessions et les préférences sont stockées dans l’espace de données local de Cykit, dans une base SQLite. Au premier démarrage, Cykit copie la base de l’installation précédente vers son nouvel espace de données et conserve l’original.
+Cykit est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. Les écrans existants proposent le français et l’anglais; les nouvelles pages Toolbox/WSL/installations sont actuellement en français. Les sessions et les préférences sont stockées dans l’espace de données local de Cykit, dans une base SQLite. Au premier démarrage, Cykit copie la base de l’installation précédente vers son nouvel espace de données et conserve l’original.
 
 ## Démarrer sur Windows 11
 

@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.10.0 — Toolbox, WSL / Kali et installations
+
+- Catalogue centralisé de 75 outils, filtres, favoris, fiches, sources et lancement dans le bon environnement.
+- Détection native Windows/Linux/WSL, versions à la demande et distinction entre inconnu et absent.
+- Plans confirmés WinGet, APT/DPKG, pipx, Cargo, Git + pipx, Chocolatey et Scoop pour les paquets référencés.
+- Processus PTY, logs réels, durée, codes de retour, vérification finale, historique et reprise après interruption.
+- Configuration officielle WSL2/Kali, diagnostics, distributions, mises à jour, accès fichiers et suppression avec nom obligatoire.
+- Terminaux WSL et dossiers dans les sessions CTF; copie/collage, variables, préférences d’exécution et migration SQLite 8 vers 9.
+- Validation Windows et Kali WSL2 existant; voir [la portée et les limites](docs/toolkit.md). Les installations privilégiées depuis une machine vierge ne font pas partie des essais locaux.
+
 ## 0.9.0
 
 - Reprise des huit palettes Worket et de leurs variantes claire et sombre, avec mode système.

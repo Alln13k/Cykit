@@ -47,6 +47,22 @@
     "allow-rootme-key-save",
     "allow-rootme-key-delete",
     "allow-rootme-preview",
-    "allow-rootme-import"
+    "allow-rootme-import",
+    "allow-environment-inventory",
+    "allow-environment-info",
+    "allow-environment-files",
+    "allow-environment-path",
+    "allow-environment-settings",
+    "allow-toolbox-catalog",
+    "allow-toolbox-detect",
+    "allow-toolbox-link",
+    "allow-toolbox-plan",
+    "allow-toolbox-favorites",
+    "allow-installation-start",
+    "allow-installation-list",
+    "allow-installation-input",
+    "allow-wsl-plan",
+    "allow-wsl-execute",
+    "allow-execution-terminal"
   ]
 }

@@ -1,11 +1,11 @@
 import "@fontsource-variable/bricolage-grotesque";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { ChevronRight, ExternalLink, FolderKanban, Home as HomeIcon, Info, Search, Settings } from "lucide-react";
+import { ChevronRight, ExternalLink, FolderKanban, Home as HomeIcon, Info, Search, Settings, Wrench, Server, Package } from "lucide-react";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { copy, type Copy } from "./copy.ts";
-import { Catalog } from "./Notebook.tsx";
+import { ToolkitHub } from "./ToolkitHub.tsx";
 import { Dashboard } from "./Dashboard.tsx";
 import { routeFromHash, routes, type Route } from "./navigation.ts";
 import { type Appearance, type Preferences } from "./preferences.ts";
@@ -17,7 +17,7 @@ import "./style.css";
 import "./theme-settings.css";
 import { Updates } from "./Updates.tsx";
 
-const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: FolderKanban, "a-propos": Info, reglages: Settings };
+const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: Wrench, environnements: Server, installations: Package, "a-propos": Info, reglages: Settings };
 
 function App() {
   const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash));
@@ -119,7 +119,7 @@ function App() {
         </a>
         <PageSearch labels={labels} onNavigate={() => content.current?.focus()} />
         <nav className="navigation" aria-label={labels.navigation}>
-          {(["accueil", "espaces", "outils"] as const).map(renderLink)}
+          {(["accueil", "espaces", "outils", "environnements", "installations"] as const).map(renderLink)}
           <div className="sidebar-footer">{(["reglages", "a-propos"] as const).map(renderLink)}</div>
         </nav>
       </aside>
@@ -131,7 +131,7 @@ function App() {
           {backgroundNotices.length > 0 && <div role="status" className="about pane">{backgroundNotices.map((notice, index) => <p key={index}>{notice}</p>)}</div>}
           {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
           <div hidden={route !== "espaces"}><Sessions labels={labels} notifications={preferences?.notifications ?? true} /></div>
-          {route === "outils" && <Catalog english={locale === "en"} />}
+          <ToolkitHub page={route} labels={labels} />
           {route === "a-propos" && <About labels={labels} version={version} />}
           {route === "reglages" && (preferences
             ? <PreferencesPage initial={preferences} labels={labels} mode={mode} onPreview={setPreview} onAppearanceSave={saveAppearance} onSave={save} />

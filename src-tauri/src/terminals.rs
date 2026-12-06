@@ -79,6 +79,14 @@ pub struct TerminalOutput {
 }
 
 fn shell(kind: &str) -> Result<CommandBuilder, &'static str> {
+    if kind.starts_with("wsl:") {
+        let env = crate::environments::resolve(kind).map_err(|_| "invalidShell")?;
+        let mut command = CommandBuilder::new(
+            crate::environments::wsl_path().map_err(|_| "terminalUnavailable")?,
+        );
+        command.args(["--distribution", &env.name]);
+        return Ok(command);
+    }
     if !matches!(kind, "system" | "powershell" | "cmd") {
         return Err("invalidShell");
     }
@@ -112,7 +120,12 @@ fn shell(kind: &str) -> Result<CommandBuilder, &'static str> {
     Ok(CommandBuilder::new(executable))
 }
 
+#[cfg(test)]
 fn create_process(kind: &str) -> Result<Terminal, &'static str> {
+    create_process_command(shell(kind)?)
+}
+
+fn create_process_command(command: CommandBuilder) -> Result<Terminal, &'static str> {
     let pair = native_pty_system()
         .openpty(PtySize {
             rows: 24,
@@ -132,7 +145,7 @@ fn create_process(kind: &str) -> Result<Terminal, &'static str> {
     #[allow(unused_mut)]
     let mut child = pair
         .slave
-        .spawn_command(shell(kind)?)
+        .spawn_command(command)
         .map_err(|_| "terminalUnavailable")?;
     #[cfg(windows)]
     let group = match crate::process_group::ProcessGroup::attach(child.as_ref()) {
@@ -191,6 +204,7 @@ pub async fn terminal_create(
     app: AppHandle,
     session_id: i64,
     kind: Option<String>,
+    cwd: Option<String>,
 ) -> Result<u64, &'static str> {
     if session_id < 1 {
         return Err("invalidSession");
@@ -213,7 +227,25 @@ pub async fn terminal_create(
         if slots.len() >= MAX_TERMINALS {
             return Err("terminalLimit");
         }
-        let terminal = create_process(kind.as_deref().unwrap_or("system"))?;
+        let kind = kind.as_deref().unwrap_or("system");
+        let mut command = shell(kind)?;
+        if let Some(cwd) = cwd.as_ref().filter(|s| !s.is_empty()) {
+            if cwd.len() > 4096 || cwd.contains(['\0', '\r', '\n']) {
+                return Err("invalidDirectory");
+            }
+            if kind.starts_with("wsl:") {
+                command.args(["--cd", cwd]);
+            } else {
+                let path = std::path::Path::new(cwd);
+                if !path.is_absolute() || !path.is_dir() {
+                    return Err("invalidDirectory");
+                }
+                command.cwd(path);
+            }
+        }
+        crate::environments::terminal_variables(&app, &mut command, kind.starts_with("wsl:"))
+            .map_err(|_| "invalidEnvironmentVariables")?;
+        let terminal = create_process_command(command)?;
         let id = state.next.fetch_add(1, Ordering::Relaxed) + 1;
         slots.insert(id, terminal);
         Ok(id)
@@ -310,11 +342,111 @@ fn default_shell() -> String {
     "system".to_owned()
 }
 
+#[tauri::command]
+pub async fn execution_terminal(
+    app: AppHandle,
+    environment: String,
+    cwd: String,
+    tool: Option<String>,
+    terminal: Option<String>,
+) -> Result<u64, String> {
+    spawn_blocking(move || {
+        let _guard = app.state::<crate::install::InstallState>().acquire()?;
+        let env = crate::environments::resolve(&environment)?;
+        if cwd.len() > 4096 || cwd.contains(['\0', '\r', '\n']) {
+            return Err("Chemin invalide".into());
+        }
+        let mut command = if env.id == "local" {
+            shell(terminal.as_deref().unwrap_or("system"))?
+        } else {
+            shell(&environment)?
+        };
+        if !cwd.is_empty() {
+            if env.id == "local" {
+                let path = std::path::Path::new(&cwd);
+                if !path.is_absolute() || !path.is_dir() {
+                    return Err("Dossier local invalide".into());
+                }
+                command.cwd(path);
+            } else {
+                command.args(["--cd", &cwd]);
+            }
+        }
+        if let Some(id) = tool {
+            let t = crate::toolbox::get(&id)?;
+            if t.gui
+                && env.os == "linux"
+                && !crate::environments::probe(
+                    &env,
+                    "/bin/sh",
+                    &["-c", "test -n \"$DISPLAY$WAYLAND_DISPLAY\""],
+                )
+                .is_ok_and(|(c, _)| c == 0)
+            {
+                return Err(
+                    "Cet outil nécessite une session graphique Linux / WSLg disponible".into(),
+                );
+            }
+            let detection = crate::toolbox::detect(t, &env, false);
+            let path = detection
+                .path
+                .ok_or("Outil non détecté dans cet environnement")?;
+            let args = if t.gui {
+                Vec::<String>::new()
+            } else {
+                vec!["--help".into()]
+            };
+            if env.os == "windows" {
+                let script = format!(
+                    "& '{}' {}",
+                    path.replace('\'', "''"),
+                    args.iter()
+                        .map(|a| format!("'{}'", a.replace('\'', "''")))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                );
+                command = CommandBuilder::new(
+                    crate::execution::find("powershell.exe").ok_or("PowerShell indisponible")?,
+                );
+                command.args(["-NoProfile", "-NoExit", "-Command", &script]);
+                if !cwd.is_empty() {
+                    command.cwd(&cwd);
+                }
+            } else {
+                if env.id == "local" {
+                    command = CommandBuilder::new("/bin/sh");
+                    if !cwd.is_empty() {
+                        command.cwd(&cwd);
+                    }
+                } else {
+                    command.args(["--exec", "/bin/sh"]);
+                }
+                command.args(["-c", "\"$@\"; exec /bin/sh -l", "cykit", &path]);
+                command.args(args);
+            }
+        }
+        let state = app.state::<Terminals>();
+        let mut slots = state.slots.lock().map_err(|_| "Terminal occupé")?;
+        if slots.len() >= MAX_TERMINALS {
+            return Err("Limite de huit terminaux".into());
+        }
+        crate::environments::terminal_variables(&app, &mut command, env.id.starts_with("wsl:"))?;
+        let terminal = create_process_command(command)?;
+        let id = state.next.fetch_add(1, Ordering::Relaxed) + 1;
+        slots.insert(id, terminal);
+        Ok(id)
+    })
+    .await
+    .map_err(|_| "Terminal indisponible".to_owned())?
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct LayoutEntry {
     #[serde(default = "default_shell")]
     kind: String,
+    #[serde(default)]
+    cwd: String,
     x: u16,
     y: u16,
     width: u16,
@@ -331,10 +463,10 @@ pub async fn terminal_layout_load(
     }
     spawn_blocking(move || {
         let db = open(&database_path(&app)?).map_err(|_| "storageUnavailable")?;
-        let mut query = db.prepare("SELECT x,y,width,height,kind FROM terminal_layouts WHERE session_id=?1 ORDER BY position")
+        let mut query = db.prepare("SELECT x,y,width,height,kind,cwd FROM terminal_layouts WHERE session_id=?1 ORDER BY position")
             .map_err(|_| "storageUnavailable")?;
         let rows = query.query_map([session_id], |row| Ok(LayoutEntry {
-            x: row.get(0)?, y: row.get(1)?, width: row.get(2)?, height: row.get(3)?, kind: row.get(4)?
+            x: row.get(0)?, y: row.get(1)?, width: row.get(2)?, height: row.get(3)?, kind: row.get(4)?, cwd: row.get(5)?
         })).map_err(|_| "storageUnavailable")?;
         rows.collect::<Result<Vec<_>, _>>().map_err(|_| "storageUnavailable")
     }).await.map_err(|_| "storageUnavailable")?
@@ -349,7 +481,11 @@ pub async fn terminal_layout_save(
     if session_id < 1
         || entries.len() > MAX_TERMINALS
         || entries.iter().any(|entry| {
-            !matches!(entry.kind.as_str(), "system" | "powershell" | "cmd")
+            !(matches!(entry.kind.as_str(), "system" | "powershell" | "cmd")
+                || entry.kind.starts_with("wsl:"))
+                || entry.kind.len() > 256
+                || entry.cwd.len() > 4096
+                || entry.cwd.contains(['\0', '\r', '\n'])
                 || entry.x > 16000
                 || entry.y > 16000
                 || !(220..=2000).contains(&entry.width)
@@ -366,8 +502,8 @@ pub async fn terminal_layout_save(
         if !exists { return Err("sessionNotFound"); }
         tx.execute("DELETE FROM terminal_layouts WHERE session_id=?1", [session_id]).map_err(|_| "storageUnavailable")?;
         for (index, entry) in entries.iter().enumerate() {
-            tx.execute("INSERT INTO terminal_layouts(session_id,position,x,y,width,height,kind) VALUES (?1,?2,?3,?4,?5,?6,?7)",
-                rusqlite::params![session_id,index as i64,entry.x,entry.y,entry.width,entry.height,entry.kind])
+            tx.execute("INSERT INTO terminal_layouts(session_id,position,x,y,width,height,kind,cwd) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
+                rusqlite::params![session_id,index as i64,entry.x,entry.y,entry.width,entry.height,entry.kind,entry.cwd])
                 .map_err(|_| "storageUnavailable")?;
         }
         tx.commit().map_err(|_| "storageUnavailable")

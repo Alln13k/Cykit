@@ -99,7 +99,7 @@ fn snapshot(source: &Path, destination: &Path) -> Result<(), &'static str> {
     let version: u32 = db
         .pragma_query_value(None, "user_version", |r| r.get(0))
         .map_err(|_| "backupInvalid")?;
-    if integrity != "ok" || version != 8 {
+    if integrity != "ok" || !matches!(version, 8 | 9) {
         return Err("backupInvalid");
     }
     db.query_row("SELECT id FROM preferences WHERE id=1", [], |r| {

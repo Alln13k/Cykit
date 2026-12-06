@@ -3,8 +3,12 @@
 mod appearance;
 mod backups;
 mod catalog;
+mod environments;
+mod execution;
 mod install;
+mod jobs;
 mod notes;
+mod package_adapters;
 mod platforms;
 mod preferences;
 #[cfg(windows)]
@@ -13,8 +17,10 @@ mod rootme;
 mod sessions;
 mod terminals;
 mod timer;
+mod toolbox;
 mod updates;
 mod vault;
+mod wsl;
 
 fn main() {
     tauri::Builder::default()
@@ -23,8 +29,10 @@ fn main() {
         .manage(terminals::Terminals::default())
         .manage(install::InstallState::default())
         .manage(rootme::RootMeState::default())
+        .manage(jobs::Jobs::default())
         .setup(|app| {
             backups::apply_pending(app.handle()).map_err(std::io::Error::other)?;
+            jobs::recover(app.handle()).map_err(std::io::Error::other)?;
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -42,6 +50,22 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            environments::environment_inventory,
+            environments::environment_info,
+            environments::environment_files,
+            environments::environment_path,
+            environments::environment_settings,
+            toolbox::toolbox_catalog,
+            toolbox::toolbox_detect,
+            toolbox::toolbox_link,
+            toolbox::toolbox_plan,
+            toolbox::toolbox_favorites,
+            jobs::installation_start,
+            jobs::installation_list,
+            jobs::installation_input,
+            wsl::wsl_plan,
+            wsl::wsl_execute,
+            terminals::execution_terminal,
             preferences::appearance_save,
             backups::backup_list,
             backups::backup_create,

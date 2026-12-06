@@ -1,0 +1,1749 @@
+[
+  {
+    "id": "nmap",
+    "name": "Nmap",
+    "category": "network",
+    "binary": "nmap",
+    "apt": "nmap",
+    "winget": "Insecure.Nmap",
+    "url": "https://nmap.org/",
+    "documentation": "https://nmap.org/",
+    "description": "Cartographie et diagnostic réseau",
+    "example": "nmap --help",
+    "gui": false,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget",
+      "choco",
+      "scoop"
+    ]
+  },
+  {
+    "id": "wireshark",
+    "name": "Wireshark",
+    "category": "network",
+    "binary": "wireshark",
+    "apt": "wireshark",
+    "winget": "WiresharkFoundation.Wireshark",
+    "url": "https://www.wireshark.org/",
+    "documentation": "https://www.wireshark.org/",
+    "description": "Analyse des paquets et captures réseau",
+    "example": "wireshark --help",
+    "gui": true,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget",
+      "choco",
+      "scoop"
+    ]
+  },
+  {
+    "id": "tshark",
+    "name": "TShark",
+    "category": "network",
+    "binary": "tshark",
+    "apt": "tshark",
+    "winget": "WiresharkFoundation.Wireshark",
+    "url": "https://www.wireshark.org/docs/man-pages/tshark.html",
+    "documentation": "https://www.wireshark.org/docs/man-pages/tshark.html",
+    "description": "Analyse de captures en ligne de commande",
+    "example": "tshark --help",
+    "gui": false,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget"
+    ]
+  },
+  {
+    "id": "tcpdump",
+    "name": "Tcpdump",
+    "category": "network",
+    "binary": "tcpdump",
+    "apt": "tcpdump",
+    "winget": "",
+    "url": "https://www.tcpdump.org/",
+    "documentation": "https://www.tcpdump.org/",
+    "description": "Capture et lecture de paquets",
+    "example": "tcpdump --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "ncat",
+    "name": "Ncat",
+    "category": "network",
+    "binary": "ncat",
+    "apt": "ncat",
+    "winget": "Insecure.Nmap",
+    "url": "https://nmap.org/ncat/",
+    "documentation": "https://nmap.org/ncat/",
+    "description": "Transport réseau et diagnostic des connexions",
+    "example": "ncat --help",
+    "gui": false,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget"
+    ]
+  },
+  {
+    "id": "socat",
+    "name": "Socat",
+    "category": "network",
+    "binary": "socat",
+    "apt": "socat",
+    "winget": "",
+    "url": "https://www.kali.org/tools/socat/",
+    "documentation": "https://www.kali.org/tools/socat/",
+    "description": "Relais de flux et sockets",
+    "example": "socat --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "masscan",
+    "name": "Masscan",
+    "category": "network",
+    "binary": "masscan",
+    "apt": "masscan",
+    "winget": "",
+    "url": "https://github.com/robertdavidgraham/masscan",
+    "documentation": "https://github.com/robertdavidgraham/masscan",
+    "description": "Scanner réseau pour laboratoires autorisés",
+    "example": "masscan --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "rustscan",
+    "name": "RustScan",
+    "category": "network",
+    "binary": "rustscan",
+    "apt": "rustscan",
+    "winget": "",
+    "url": "https://github.com/RustScan/RustScan",
+    "documentation": "https://github.com/RustScan/RustScan",
+    "description": "Découverte de ports",
+    "example": "rustscan --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "cargo"
+    ]
+  },
+  {
+    "id": "traceroute",
+    "name": "Traceroute",
+    "category": "network",
+    "binary": "traceroute",
+    "apt": "traceroute",
+    "winget": "",
+    "url": "https://traceroute.sourceforge.net/",
+    "documentation": "https://traceroute.sourceforge.net/",
+    "description": "Diagnostic du chemin réseau",
+    "example": "traceroute --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "mtr",
+    "name": "MTR",
+    "category": "network",
+    "binary": "mtr",
+    "apt": "mtr-tiny",
+    "winget": "",
+    "url": "https://www.bitwizard.nl/mtr/",
+    "documentation": "https://www.bitwizard.nl/mtr/",
+    "description": "Diagnostic continu du routage",
+    "example": "mtr --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "iproute2",
+    "name": "IPRoute2",
+    "category": "network",
+    "binary": "ip",
+    "apt": "iproute2",
+    "winget": "",
+    "url": "https://wiki.linuxfoundation.org/networking/iproute2",
+    "documentation": "https://wiki.linuxfoundation.org/networking/iproute2",
+    "description": "Interfaces et routes Linux",
+    "example": "ip --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "dnsutils",
+    "name": "DNSUtils",
+    "category": "network",
+    "binary": "dig",
+    "apt": "dnsutils",
+    "winget": "",
+    "url": "https://www.isc.org/bind/",
+    "documentation": "https://www.isc.org/bind/",
+    "description": "Diagnostics DNS",
+    "example": "dig --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "burpsuite",
+    "name": "Burp Suite",
+    "category": "web",
+    "binary": "burpsuite",
+    "apt": "burpsuite",
+    "winget": "PortSwigger.BurpSuite.Community",
+    "url": "https://portswigger.net/burp",
+    "documentation": "https://portswigger.net/burp",
+    "description": "Proxy de test de sécurité web",
+    "example": "burpsuite --help",
+    "gui": true,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget"
+    ]
+  },
+  {
+    "id": "zaproxy",
+    "name": "OWASP ZAP",
+    "category": "web",
+    "binary": "zaproxy",
+    "apt": "zaproxy",
+    "winget": "ZAP.ZAP",
+    "url": "https://www.zaproxy.org/",
+    "documentation": "https://www.zaproxy.org/",
+    "description": "Audit de sécurité des applications web",
+    "example": "zaproxy --help",
+    "gui": true,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget"
+    ]
+  },
+  {
+    "id": "sqlmap",
+    "name": "SQLmap",
+    "category": "web",
+    "binary": "sqlmap",
+    "apt": "sqlmap",
+    "winget": "",
+    "url": "https://sqlmap.org/",
+    "documentation": "https://sqlmap.org/",
+    "description": "Tests d’injection SQL en environnement autorisé",
+    "example": "sqlmap --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "ffuf",
+    "name": "FFUF",
+    "category": "web",
+    "binary": "ffuf",
+    "apt": "ffuf",
+    "winget": "",
+    "url": "https://github.com/ffuf/ffuf",
+    "documentation": "https://github.com/ffuf/ffuf",
+    "description": "Fuzzing HTTP",
+    "example": "ffuf --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "gobuster",
+    "name": "Gobuster",
+    "category": "web",
+    "binary": "gobuster",
+    "apt": "gobuster",
+    "winget": "",
+    "url": "https://github.com/OJ/gobuster",
+    "documentation": "https://github.com/OJ/gobuster",
+    "description": "Énumération de ressources web",
+    "example": "gobuster --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "dirsearch",
+    "name": "Dirsearch",
+    "category": "web",
+    "binary": "dirsearch",
+    "apt": "dirsearch",
+    "winget": "",
+    "url": "https://github.com/maurosoria/dirsearch",
+    "documentation": "https://github.com/maurosoria/dirsearch",
+    "description": "Recherche de chemins web",
+    "example": "dirsearch --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "pipx"
+    ]
+  },
+  {
+    "id": "nikto",
+    "name": "Nikto",
+    "category": "web",
+    "binary": "nikto",
+    "apt": "nikto",
+    "winget": "",
+    "url": "https://cirt.net/Nikto2",
+    "documentation": "https://cirt.net/Nikto2",
+    "description": "Vérification de serveurs web",
+    "example": "nikto --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "whatweb",
+    "name": "WhatWeb",
+    "category": "web",
+    "binary": "whatweb",
+    "apt": "whatweb",
+    "winget": "",
+    "url": "https://github.com/urbanadventurer/WhatWeb",
+    "documentation": "https://github.com/urbanadventurer/WhatWeb",
+    "description": "Identification de technologies web",
+    "example": "whatweb --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "nuclei",
+    "name": "Nuclei",
+    "category": "web",
+    "binary": "nuclei",
+    "apt": "nuclei",
+    "winget": "",
+    "url": "https://github.com/projectdiscovery/nuclei",
+    "documentation": "https://github.com/projectdiscovery/nuclei",
+    "description": "Vérifications de sécurité par modèles",
+    "example": "nuclei --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "httpx",
+    "name": "HTTPX (ProjectDiscovery)",
+    "category": "web",
+    "binary": "httpx-toolkit",
+    "apt": "httpx-toolkit",
+    "winget": "",
+    "url": "https://github.com/projectdiscovery/httpx",
+    "documentation": "https://github.com/projectdiscovery/httpx",
+    "description": "Sondes HTTP ProjectDiscovery",
+    "example": "httpx-toolkit -h",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "wpscan",
+    "name": "WPScan",
+    "category": "web",
+    "binary": "wpscan",
+    "apt": "wpscan",
+    "winget": "",
+    "url": "https://wpscan.com/",
+    "documentation": "https://wpscan.com/",
+    "description": "Audit de sites WordPress autorisés",
+    "example": "wpscan --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "feroxbuster",
+    "name": "Feroxbuster",
+    "category": "web",
+    "binary": "feroxbuster",
+    "apt": "feroxbuster",
+    "winget": "",
+    "url": "https://github.com/epi052/feroxbuster",
+    "documentation": "https://github.com/epi052/feroxbuster",
+    "description": "Découverte de contenu web",
+    "example": "feroxbuster --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "cargo"
+    ]
+  },
+  {
+    "id": "theharvester",
+    "name": "theHarvester",
+    "category": "osint",
+    "binary": "theHarvester",
+    "apt": "theharvester",
+    "winget": "",
+    "url": "https://github.com/laramies/theHarvester",
+    "documentation": "https://github.com/laramies/theHarvester",
+    "description": "Collecte de renseignements publics",
+    "example": "theHarvester --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "sherlock",
+    "name": "Sherlock",
+    "category": "osint",
+    "binary": "sherlock",
+    "apt": "sherlock",
+    "winget": "",
+    "url": "https://github.com/sherlock-project/sherlock",
+    "documentation": "https://github.com/sherlock-project/sherlock",
+    "description": "Recherche de pseudonymes publics",
+    "example": "sherlock --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "pipx",
+      "git"
+    ]
+  },
+  {
+    "id": "subfinder",
+    "name": "Subfinder",
+    "category": "osint",
+    "binary": "subfinder",
+    "apt": "subfinder",
+    "winget": "",
+    "url": "https://github.com/projectdiscovery/subfinder",
+    "documentation": "https://github.com/projectdiscovery/subfinder",
+    "description": "Découverte passive de sous-domaines",
+    "example": "subfinder --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "amass",
+    "name": "Amass",
+    "category": "osint",
+    "binary": "amass",
+    "apt": "amass",
+    "winget": "",
+    "url": "https://github.com/owasp-amass/amass",
+    "documentation": "https://github.com/owasp-amass/amass",
+    "description": "Cartographie de surface publique",
+    "example": "amass --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "assetfinder",
+    "name": "Assetfinder",
+    "category": "osint",
+    "binary": "assetfinder",
+    "apt": "assetfinder",
+    "winget": "",
+    "url": "https://github.com/tomnomnom/assetfinder",
+    "documentation": "https://github.com/tomnomnom/assetfinder",
+    "description": "Recherche de domaines associés",
+    "example": "assetfinder --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "whois",
+    "name": "Whois",
+    "category": "osint",
+    "binary": "whois",
+    "apt": "whois",
+    "winget": "",
+    "url": "https://github.com/rfc1036/whois",
+    "documentation": "https://github.com/rfc1036/whois",
+    "description": "Informations d’enregistrement des domaines",
+    "example": "whois --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "dig",
+    "name": "Dig",
+    "category": "osint",
+    "binary": "dig",
+    "apt": "dnsutils",
+    "winget": "",
+    "url": "https://www.isc.org/bind/",
+    "documentation": "https://www.isc.org/bind/",
+    "description": "Interrogation DNS",
+    "example": "dig --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "dnsenum",
+    "name": "DNSenum",
+    "category": "osint",
+    "binary": "dnsenum",
+    "apt": "dnsenum",
+    "winget": "",
+    "url": "https://github.com/fwaeytens/dnsenum",
+    "documentation": "https://github.com/fwaeytens/dnsenum",
+    "description": "Énumération DNS",
+    "example": "dnsenum --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "recon-ng",
+    "name": "Recon-ng",
+    "category": "osint",
+    "binary": "recon-ng",
+    "apt": "recon-ng",
+    "winget": "",
+    "url": "https://github.com/lanmaster53/recon-ng",
+    "documentation": "https://github.com/lanmaster53/recon-ng",
+    "description": "Framework de reconnaissance publique",
+    "example": "recon-ng --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "maltego",
+    "name": "Maltego",
+    "category": "osint",
+    "binary": "maltego",
+    "apt": "maltego",
+    "winget": "",
+    "url": "https://www.maltego.com/",
+    "documentation": "https://www.maltego.com/",
+    "description": "Analyse de relations OSINT",
+    "example": "maltego --help",
+    "gui": true,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "john",
+    "name": "John the Ripper",
+    "category": "password",
+    "binary": "john",
+    "apt": "john",
+    "winget": "",
+    "url": "https://www.openwall.com/john/",
+    "documentation": "https://www.openwall.com/john/",
+    "description": "Audit de robustesse des mots de passe",
+    "example": "john --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "hashcat",
+    "name": "Hashcat",
+    "category": "password",
+    "binary": "hashcat",
+    "apt": "hashcat",
+    "winget": "",
+    "url": "https://hashcat.net/hashcat/",
+    "documentation": "https://hashcat.net/hashcat/",
+    "description": "Audit de condensats; GPU selon environnement",
+    "example": "hashcat --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "hydra",
+    "name": "Hydra",
+    "category": "password",
+    "binary": "hydra",
+    "apt": "hydra",
+    "winget": "",
+    "url": "https://github.com/vanhauser-thc/thc-hydra",
+    "documentation": "https://github.com/vanhauser-thc/thc-hydra",
+    "description": "Audit d’authentification autorisé",
+    "example": "hydra --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "cewl",
+    "name": "CeWL",
+    "category": "password",
+    "binary": "cewl",
+    "apt": "cewl",
+    "winget": "",
+    "url": "https://github.com/digininja/CeWL",
+    "documentation": "https://github.com/digininja/CeWL",
+    "description": "Listes de mots pour exercices",
+    "example": "cewl --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch",
+    "category": "password",
+    "binary": "crunch",
+    "apt": "crunch",
+    "winget": "",
+    "url": "https://sourceforge.net/projects/crunch-wordlist/",
+    "documentation": "https://sourceforge.net/projects/crunch-wordlist/",
+    "description": "Génération de listes de mots",
+    "example": "crunch --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "hash-identifier",
+    "name": "Hash-Identifier",
+    "category": "password",
+    "binary": "hash-identifier",
+    "apt": "hash-identifier",
+    "winget": "",
+    "url": "https://github.com/blackploit/hash-identifier",
+    "documentation": "https://github.com/blackploit/hash-identifier",
+    "description": "Identification de formats de condensats",
+    "example": "hash-identifier --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "autopsy",
+    "name": "Autopsy",
+    "category": "forensics",
+    "binary": "autopsy",
+    "apt": "autopsy",
+    "winget": "",
+    "url": "https://www.autopsy.com/",
+    "documentation": "https://www.autopsy.com/",
+    "description": "Investigation numérique",
+    "example": "autopsy --help",
+    "gui": true,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "volatility3",
+    "name": "Volatility 3",
+    "category": "forensics",
+    "binary": "vol",
+    "apt": "volatility3",
+    "winget": "",
+    "url": "https://github.com/volatilityfoundation/volatility3",
+    "documentation": "https://github.com/volatilityfoundation/volatility3",
+    "description": "Analyse de mémoire",
+    "example": "vol --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "pipx"
+    ]
+  },
+  {
+    "id": "binwalk",
+    "name": "Binwalk",
+    "category": "forensics",
+    "binary": "binwalk",
+    "apt": "binwalk",
+    "winget": "",
+    "url": "https://github.com/ReFirmLabs/binwalk",
+    "documentation": "https://github.com/ReFirmLabs/binwalk",
+    "description": "Analyse de firmwares et fichiers binaires",
+    "example": "binwalk --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "foremost",
+    "name": "Foremost",
+    "category": "forensics",
+    "binary": "foremost",
+    "apt": "foremost",
+    "winget": "",
+    "url": "https://foremost.sourceforge.net/",
+    "documentation": "https://foremost.sourceforge.net/",
+    "description": "Récupération de fichiers",
+    "example": "foremost --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "exiftool",
+    "name": "ExifTool",
+    "category": "forensics",
+    "binary": "exiftool",
+    "apt": "libimage-exiftool-perl",
+    "winget": "OliverBetz.ExifTool",
+    "url": "https://exiftool.org/",
+    "documentation": "https://exiftool.org/",
+    "description": "Lecture et édition de métadonnées",
+    "example": "exiftool --help",
+    "gui": false,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget"
+    ]
+  },
+  {
+    "id": "steghide",
+    "name": "Steghide",
+    "category": "forensics",
+    "binary": "steghide",
+    "apt": "steghide",
+    "winget": "",
+    "url": "https://steghide.sourceforge.net/",
+    "documentation": "https://steghide.sourceforge.net/",
+    "description": "Stéganographie de fichiers",
+    "example": "steghide --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "strings",
+    "name": "Strings",
+    "category": "forensics",
+    "binary": "strings",
+    "apt": "binutils",
+    "winget": "",
+    "url": "https://www.gnu.org/software/binutils/",
+    "documentation": "https://www.gnu.org/software/binutils/",
+    "description": "Extraction de chaînes de caractères",
+    "example": "strings --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "bulk-extractor",
+    "name": "Bulk Extractor",
+    "category": "forensics",
+    "binary": "bulk_extractor",
+    "apt": "bulk-extractor",
+    "winget": "",
+    "url": "https://github.com/simsong/bulk_extractor",
+    "documentation": "https://github.com/simsong/bulk_extractor",
+    "description": "Extraction de traces numériques",
+    "example": "bulk_extractor --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "category": "reverse",
+    "binary": "ghidra",
+    "apt": "ghidra",
+    "winget": "",
+    "url": "https://github.com/NationalSecurityAgency/ghidra",
+    "documentation": "https://github.com/NationalSecurityAgency/ghidra",
+    "description": "Désassemblage et décompilation",
+    "example": "ghidra --help",
+    "gui": true,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "gdb",
+    "name": "GDB",
+    "category": "reverse",
+    "binary": "gdb",
+    "apt": "gdb",
+    "winget": "",
+    "url": "https://www.sourceware.org/gdb/",
+    "documentation": "https://www.sourceware.org/gdb/",
+    "description": "Débogage natif",
+    "example": "gdb --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "radare2",
+    "name": "Radare2",
+    "category": "reverse",
+    "binary": "r2",
+    "apt": "radare2",
+    "winget": "",
+    "url": "https://rada.re/",
+    "documentation": "https://rada.re/",
+    "description": "Analyse de binaires",
+    "example": "r2 --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "cutter",
+    "name": "Cutter",
+    "category": "reverse",
+    "binary": "cutter",
+    "apt": "cutter",
+    "winget": "",
+    "url": "https://cutter.re/",
+    "documentation": "https://cutter.re/",
+    "description": "Interface graphique de rétro-ingénierie",
+    "example": "cutter --help",
+    "gui": true,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "jadx",
+    "name": "JADX",
+    "category": "reverse",
+    "binary": "jadx",
+    "apt": "jadx",
+    "winget": "",
+    "url": "https://github.com/skylot/jadx",
+    "documentation": "https://github.com/skylot/jadx",
+    "description": "Décompilation Java et Android",
+    "example": "jadx --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "apktool",
+    "name": "Apktool",
+    "category": "reverse",
+    "binary": "apktool",
+    "apt": "apktool",
+    "winget": "",
+    "url": "https://apktool.org/",
+    "documentation": "https://apktool.org/",
+    "description": "Analyse de paquets Android",
+    "example": "apktool --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "frida",
+    "name": "Frida",
+    "category": "reverse",
+    "binary": "frida",
+    "apt": "frida-tools",
+    "winget": "",
+    "url": "https://frida.re/",
+    "documentation": "https://frida.re/",
+    "description": "Instrumentation dynamique",
+    "example": "frida --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "pipx"
+    ]
+  },
+  {
+    "id": "checksec",
+    "name": "Checksec",
+    "category": "reverse",
+    "binary": "checksec",
+    "apt": "checksec",
+    "winget": "",
+    "url": "https://github.com/slimm609/checksec",
+    "documentation": "https://github.com/slimm609/checksec",
+    "description": "Protections des exécutables",
+    "example": "checksec --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "ltrace",
+    "name": "Ltrace",
+    "category": "reverse",
+    "binary": "ltrace",
+    "apt": "ltrace",
+    "winget": "",
+    "url": "https://www.ltrace.org/",
+    "documentation": "https://www.ltrace.org/",
+    "description": "Traçage des appels de bibliothèques",
+    "example": "ltrace --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "strace",
+    "name": "Strace",
+    "category": "reverse",
+    "binary": "strace",
+    "apt": "strace",
+    "winget": "",
+    "url": "https://strace.io/",
+    "documentation": "https://strace.io/",
+    "description": "Traçage des appels système",
+    "example": "strace --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "pwntools",
+    "name": "Pwntools",
+    "category": "ctf",
+    "binary": "pwn",
+    "apt": "python3-pwntools",
+    "winget": "",
+    "url": "https://docs.pwntools.com/",
+    "documentation": "https://docs.pwntools.com/",
+    "description": "Bibliothèque de développement CTF",
+    "example": "pwn --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "pipx"
+    ]
+  },
+  {
+    "id": "rsactftool",
+    "name": "RsaCtfTool",
+    "category": "ctf",
+    "binary": "RsaCtfTool",
+    "apt": "rsactftool",
+    "winget": "",
+    "url": "https://github.com/RsaCtfTool/RsaCtfTool",
+    "documentation": "https://github.com/RsaCtfTool/RsaCtfTool",
+    "description": "Exercices et analyse RSA",
+    "example": "RsaCtfTool --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "git"
+    ]
+  },
+  {
+    "id": "cyberchef",
+    "name": "CyberChef",
+    "category": "ctf",
+    "binary": "",
+    "apt": "",
+    "winget": "",
+    "url": "https://github.com/gchq/CyberChef",
+    "documentation": "https://github.com/gchq/CyberChef",
+    "description": "Encodage et analyse de données via le navigateur",
+    "example": "From Base64 → To Hex",
+    "gui": false,
+    "systems": [
+      "windows",
+      "linux",
+      "web"
+    ],
+    "requirements": [
+      "Navigateur"
+    ],
+    "methods": []
+  },
+  {
+    "id": "python3",
+    "name": "Python 3",
+    "category": "ctf",
+    "binary": "python3",
+    "apt": "python3",
+    "winget": "Python.Python.3.13",
+    "url": "https://www.python.org/",
+    "documentation": "https://www.python.org/",
+    "description": "Scripts et développement",
+    "example": "python3 --help",
+    "gui": false,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget",
+      "choco",
+      "scoop"
+    ]
+  },
+  {
+    "id": "git",
+    "name": "Git",
+    "category": "ctf",
+    "binary": "git",
+    "apt": "git",
+    "winget": "Git.Git",
+    "url": "https://git-scm.com/",
+    "documentation": "https://git-scm.com/",
+    "description": "Gestion de versions",
+    "example": "git --help",
+    "gui": false,
+    "systems": [
+      "windows",
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt",
+      "winget",
+      "choco",
+      "scoop"
+    ]
+  },
+  {
+    "id": "gcc",
+    "name": "GCC",
+    "category": "ctf",
+    "binary": "gcc",
+    "apt": "gcc",
+    "winget": "",
+    "url": "https://gcc.gnu.org/",
+    "documentation": "https://gcc.gnu.org/",
+    "description": "Compilation C et C++",
+    "example": "gcc --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "make",
+    "name": "Make",
+    "category": "ctf",
+    "binary": "make",
+    "apt": "make",
+    "winget": "",
+    "url": "https://www.gnu.org/software/make/",
+    "documentation": "https://www.gnu.org/software/make/",
+    "description": "Automatisation de compilation",
+    "example": "make --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "pwndbg",
+    "name": "Pwndbg",
+    "category": "ctf",
+    "binary": "pwndbg",
+    "apt": "pwndbg",
+    "winget": "",
+    "url": "https://github.com/pwndbg/pwndbg",
+    "documentation": "https://github.com/pwndbg/pwndbg",
+    "description": "Environnement de débogage CTF",
+    "example": "pwndbg --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "rizin",
+    "name": "Rizin",
+    "category": "ctf",
+    "binary": "rizin",
+    "apt": "rizin",
+    "winget": "",
+    "url": "https://rizin.re/",
+    "documentation": "https://rizin.re/",
+    "description": "Analyse et rétro-ingénierie",
+    "example": "rizin --help",
+    "gui": false,
+    "systems": [
+      "linux"
+    ],
+    "requirements": [
+      "Environnement Linux initialisé",
+      "Dépôts de paquets configurés"
+    ],
+    "methods": [
+      "apt"
+    ]
+  },
+  {
+    "id": "powershell",
+    "name": "PowerShell 7",
+    "category": "system",
+    "binary": "pwsh",
+    "apt": "",
+    "winget": "Microsoft.PowerShell",
+    "url": "https://learn.microsoft.com/powershell/",
+    "documentation": "https://learn.microsoft.com/powershell/",
+    "description": "Shell moderne multiplateforme et automatisation",
+    "example": "pwsh -NoProfile",
+    "gui": false,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows compatible"
+    ],
+    "methods": [
+      "winget"
+    ]
+  },
+  {
+    "id": "windows-terminal",
+    "name": "Windows Terminal",
+    "category": "system",
+    "binary": "wt",
+    "apt": "",
+    "winget": "Microsoft.WindowsTerminal",
+    "url": "https://github.com/microsoft/terminal",
+    "documentation": "https://github.com/microsoft/terminal",
+    "description": "Terminaux Windows",
+    "example": "wt --help",
+    "gui": true,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows compatible"
+    ],
+    "methods": [
+      "winget"
+    ]
+  },
+  {
+    "id": "sysinternals",
+    "name": "Microsoft Sysinternals",
+    "category": "system",
+    "binary": "handle",
+    "apt": "",
+    "winget": "Microsoft.Sysinternals",
+    "url": "https://learn.microsoft.com/sysinternals/",
+    "documentation": "https://learn.microsoft.com/sysinternals/",
+    "description": "Diagnostic du système Windows",
+    "example": "handle --help",
+    "gui": false,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows compatible"
+    ],
+    "methods": [
+      "winget"
+    ]
+  },
+  {
+    "id": "process-explorer",
+    "name": "Process Explorer",
+    "category": "system",
+    "binary": "procexp",
+    "apt": "",
+    "winget": "Microsoft.Sysinternals.ProcessExplorer",
+    "url": "https://learn.microsoft.com/sysinternals/downloads/process-explorer",
+    "documentation": "https://learn.microsoft.com/sysinternals/downloads/process-explorer",
+    "description": "Exploration des processus Windows",
+    "example": "procexp --help",
+    "gui": true,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows compatible"
+    ],
+    "methods": [
+      "winget"
+    ]
+  },
+  {
+    "id": "process-monitor",
+    "name": "Process Monitor",
+    "category": "system",
+    "binary": "procmon",
+    "apt": "",
+    "winget": "Microsoft.Sysinternals.ProcessMonitor",
+    "url": "https://learn.microsoft.com/sysinternals/downloads/procmon",
+    "documentation": "https://learn.microsoft.com/sysinternals/downloads/procmon",
+    "description": "Observation d’activité Windows",
+    "example": "procmon --help",
+    "gui": true,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows compatible"
+    ],
+    "methods": [
+      "winget"
+    ]
+  },
+  {
+    "id": "autoruns",
+    "name": "Autoruns",
+    "category": "system",
+    "binary": "autoruns",
+    "apt": "",
+    "winget": "Microsoft.Sysinternals.Autoruns",
+    "url": "https://learn.microsoft.com/sysinternals/downloads/autoruns",
+    "documentation": "https://learn.microsoft.com/sysinternals/downloads/autoruns",
+    "description": "Analyse des démarrages Windows",
+    "example": "autoruns --help",
+    "gui": true,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows compatible"
+    ],
+    "methods": [
+      "winget"
+    ]
+  },
+  {
+    "id": "wsl",
+    "name": "Windows Subsystem for Linux",
+    "category": "system",
+    "binary": "wsl",
+    "apt": "",
+    "winget": "",
+    "url": "https://learn.microsoft.com/windows/wsl/",
+    "documentation": "https://learn.microsoft.com/windows/wsl/",
+    "description": "Exécution d’environnements Linux",
+    "example": "wsl --help",
+    "gui": false,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows compatible"
+    ],
+    "methods": []
+  },
+  {
+    "id": "windows-powershell",
+    "name": "Windows PowerShell",
+    "category": "system",
+    "binary": "powershell",
+    "apt": "",
+    "winget": "",
+    "url": "https://learn.microsoft.com/powershell/",
+    "documentation": "https://learn.microsoft.com/powershell/",
+    "description": "Shell Windows fourni par le système, conservé pour les scripts existants",
+    "example": "Get-FileHash -Algorithm SHA256 .\\exercice.txt",
+    "gui": false,
+    "systems": [
+      "windows"
+    ],
+    "requirements": [
+      "Windows"
+    ],
+    "methods": []
+  }
+]
