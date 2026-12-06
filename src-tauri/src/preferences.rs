@@ -12,6 +12,19 @@ pub struct Preferences {
     weekly_goal_minutes: u16,
     notifications: bool,
     browser: bool,
+    #[serde(default)]
+    appearance: crate::appearance::Appearance,
+    #[serde(default = "default_backup_keep")]
+    pub backup_keep: u8,
+    #[serde(default = "default_check_updates")]
+    pub check_updates: bool,
+}
+
+fn default_backup_keep() -> u8 {
+    10
+}
+fn default_check_updates() -> bool {
+    true
 }
 
 impl Preferences {
@@ -23,6 +36,8 @@ impl Preferences {
                 .iter()
                 .all(u8::is_ascii_hexdigit)
             && (15..=10_080).contains(&self.weekly_goal_minutes)
+            && (1..=90).contains(&self.backup_keep)
+            && self.appearance.is_valid()
     }
 }
 
@@ -72,7 +87,7 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
             INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
             PRAGMA user_version = 1;",
         )?,
-        1..=7 => {}
+        1..=8 => {}
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if schema < 2 {
@@ -129,13 +144,31 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
             "CREATE TABLE tool_favorites(tool_id TEXT PRIMARY KEY); PRAGMA user_version = 7;",
         )?;
     }
+    if schema < 8 {
+        let accent: String =
+            transaction.query_row("SELECT accent FROM preferences WHERE id=1", [], |row| {
+                row.get(0)
+            })?;
+        let mut appearance = crate::appearance::Appearance::default();
+        if schema != 0 {
+            appearance.theme = "dark".into();
+            if !accent.eq_ignore_ascii_case("#3d9bff") {
+                appearance.app_theme = "custom".into();
+                appearance.custom_theme.primary = accent;
+            }
+        }
+        transaction.execute_batch("ALTER TABLE preferences ADD COLUMN appearance TEXT NOT NULL DEFAULT '{}'; ALTER TABLE preferences ADD COLUMN backup_keep INTEGER NOT NULL DEFAULT 10 CHECK(backup_keep BETWEEN 1 AND 90); ALTER TABLE preferences ADD COLUMN check_updates INTEGER NOT NULL DEFAULT 1 CHECK(check_updates IN (0,1)); PRAGMA user_version=8;")?;
+        let value = serde_json::to_string(&appearance)
+            .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+        transaction.execute("UPDATE preferences SET appearance=?1 WHERE id=1", [value])?;
+    }
     transaction.commit()?;
     Ok(connection)
 }
 
-fn read(connection: &Connection) -> rusqlite::Result<Preferences> {
+pub(crate) fn read(connection: &Connection) -> rusqlite::Result<Preferences> {
     connection.query_row(
-        "SELECT locale, accent, weekly_goal_minutes, notifications, browser FROM preferences WHERE id = 1",
+        "SELECT locale, accent, weekly_goal_minutes, notifications, browser, appearance, backup_keep, check_updates FROM preferences WHERE id = 1",
         [],
         |row| Ok(Preferences {
             locale: row.get(0)?,
@@ -143,6 +176,9 @@ fn read(connection: &Connection) -> rusqlite::Result<Preferences> {
             weekly_goal_minutes: row.get(2)?,
             notifications: row.get(3)?,
             browser: row.get(4)?,
+            appearance: serde_json::from_str(&row.get::<_, String>(5)?).map_err(|e| rusqlite::Error::FromSqlConversionFailure(5, rusqlite::types::Type::Text, Box::new(e)))?,
+            backup_keep: row.get(6)?,
+            check_updates: row.get(7)?,
         }),
     )
 }
@@ -152,13 +188,15 @@ fn write(connection: &Connection, preferences: &Preferences) -> Result<(), &'sta
         return Err("invalidPreferences");
     }
     connection.execute(
-        "UPDATE preferences SET locale = ?1, accent = ?2, weekly_goal_minutes = ?3, notifications = ?4, browser = ?5 WHERE id = 1",
+        "UPDATE preferences SET locale = ?1, accent = ?2, weekly_goal_minutes = ?3, notifications = ?4, browser = ?5, backup_keep = ?6, check_updates = ?7 WHERE id = 1",
         params![
             preferences.locale,
             preferences.accent,
             preferences.weekly_goal_minutes,
             preferences.notifications,
             preferences.browser,
+            preferences.backup_keep,
+            preferences.check_updates,
         ],
     ).map_err(|_| "storageUnavailable")?;
     Ok(())
@@ -190,7 +228,7 @@ pub async fn preferences_save(
     spawn_blocking(move || {
         let connection = open(&path).map_err(|_| "storageUnavailable")?;
         write(&connection, &preferences)?;
-        Ok(preferences)
+        read(&connection).map_err(|_| "storageUnavailable")
     })
     .await
     .map_err(|_| "storageUnavailable")?
@@ -217,10 +255,16 @@ mod tests {
         drop(connection);
         let migrated = open(&path).unwrap();
         assert_eq!(read(&migrated).unwrap().accent, "#123456");
+        assert_eq!(read(&migrated).unwrap().appearance.app_theme, "custom");
+        assert_eq!(
+            read(&migrated).unwrap().appearance.custom_theme.primary,
+            "#123456"
+        );
+        assert_eq!(read(&migrated).unwrap().appearance.theme, "dark");
         let version: u32 = migrated
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 7);
+        assert_eq!(version, 8);
         let count: u32 = migrated
             .query_row("SELECT COUNT(*) FROM ctf_sessions", [], |row| row.get(0))
             .unwrap();
@@ -242,6 +286,29 @@ mod tests {
         write(&connection, &preferences).unwrap();
         drop(connection);
         assert_eq!(read(&open(&path).unwrap()).unwrap(), preferences);
+    }
+
+    #[test]
+    fn appearance_persists_independently_from_general_settings() {
+        let temporary = tempfile::tempdir().unwrap();
+        let path = temporary.path().join("settings.sqlite3");
+        let db = open(&path).unwrap();
+        let general = read(&db).unwrap();
+        let mut appearance = crate::appearance::Appearance {
+            app_theme: "ocean".into(),
+            ..Default::default()
+        };
+        appearance.custom_theme.radius = 80;
+        db.execute(
+            "UPDATE preferences SET appearance=?1 WHERE id=1",
+            [serde_json::to_string(&appearance).unwrap()],
+        )
+        .unwrap();
+        write(&db, &general).unwrap();
+        drop(db);
+        assert_eq!(read(&open(&path).unwrap()).unwrap().appearance, appearance);
+        appearance.custom_theme.primary = "url(unsafe)".into();
+        assert!(!appearance.is_valid());
     }
 
     #[test]
@@ -307,4 +374,24 @@ mod tests {
         migrate_legacy_database(&current, &legacy).unwrap();
         assert_eq!(read(&open(&current).unwrap()).unwrap(), updated);
     }
+}
+
+#[tauri::command]
+pub async fn appearance_save(
+    app: AppHandle,
+    appearance: crate::appearance::Appearance,
+) -> Result<crate::appearance::Appearance, &'static str> {
+    if !appearance.is_valid() {
+        return Err("invalidAppearance");
+    }
+    let path = database_path(&app)?;
+    spawn_blocking(move || {
+        let db = open(&path).map_err(|_| "storageUnavailable")?;
+        let value = serde_json::to_string(&appearance).map_err(|_| "invalidAppearance")?;
+        db.execute("UPDATE preferences SET appearance=?1 WHERE id=1", [value])
+            .map_err(|_| "storageUnavailable")?;
+        Ok(appearance)
+    })
+    .await
+    .map_err(|_| "storageUnavailable")?
 }

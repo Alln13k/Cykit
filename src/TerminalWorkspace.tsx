@@ -49,6 +49,15 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
       }
     };
     const observer = new ResizeObserver(fitToView);
+    const applyTheme = () => {
+      const style = getComputedStyle(document.documentElement);
+      const color = (name: string) => style.getPropertyValue(name).trim();
+      terminal.options.theme = { background: color("--glass-solid"), foreground: color("--ink"), cursor: color("--ember"), selectionBackground: color("--selected") };
+      terminal.options.fontSize = Number.parseFloat(color("--fs-sm")) || 13;
+      fitToView();
+    };
+    applyTheme();
+    window.addEventListener("cykit-appearance-changed", applyTheme);
     observer.observe(host.current);
     const input = terminal.onData((data) => {
       if (data.length > 65536) { setProblem(true); return; }
@@ -87,6 +96,7 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
       active = false;
       if (timer !== undefined) window.clearTimeout(timer);
       observer.disconnect();
+      window.removeEventListener("cykit-appearance-changed", applyTheme);
       input.dispose();
       terminal.dispose();
     };

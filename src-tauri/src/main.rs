@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod appearance;
+mod backups;
 mod catalog;
 mod install;
 mod notes;
@@ -21,6 +23,10 @@ fn main() {
         .manage(terminals::Terminals::default())
         .manage(install::InstallState::default())
         .manage(rootme::RootMeState::default())
+        .setup(|app| {
+            backups::apply_pending(app.handle()).map_err(std::io::Error::other)?;
+            Ok(())
+        })
         .on_window_event(|window, event| {
             use tauri::{Emitter, Manager};
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -36,6 +42,11 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            preferences::appearance_save,
+            backups::backup_list,
+            backups::backup_create,
+            backups::backup_automatic,
+            backups::backup_restore,
             updates::update_check,
             updates::update_install,
             install::tool_install_plan,

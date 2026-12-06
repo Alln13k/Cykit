@@ -1,5 +1,10 @@
 fn main() {
     let permissions = tauri_build::AppManifest::new().commands(&[
+        "appearance_save",
+        "backup_list",
+        "backup_create",
+        "backup_automatic",
+        "backup_restore",
         "update_check",
         "update_install",
         "tool_install_plan",

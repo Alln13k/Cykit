@@ -132,8 +132,18 @@ pub async fn update_install(app: AppHandle, confirmed: bool) -> Result<(), Strin
         .map_err(|_| "updateUnavailable")?
         .take()
         .ok_or("updateCheckRequired")?;
+    let mut downloaded: usize = 0;
     let bytes = update
-        .download(|_, _| {}, || {})
+        .download(
+            |chunk, total| {
+                downloaded = downloaded.saturating_add(chunk);
+                let _ = app.emit(
+                    "update-progress",
+                    serde_json::json!({"downloaded": downloaded, "total": total}),
+                );
+            },
+            || {},
+        )
         .await
         .map_err(|_| "updateDownloadFailed")?;
     update

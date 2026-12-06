@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.9.0
+
+- Reprise des huit palettes Worket et de leurs variantes claire et sombre, avec mode système.
+- Galerie de thèmes et Mon thème : couleurs, teinte, verre, arrondis et taille du texte; aperçu et sauvegarde automatiques.
+- Réduction de la transparence et choix de contrôles macOS ou de barre de titre Windows.
+- Couleurs et taille des terminaux actualisées sans recréer les processus.
+- Sauvegardes quotidiennes et manuelles de la base SQLite, rétention réglable et restauration confirmée au redémarrage avec sauvegarde préalable.
+- Option de vérification des mises à jour au démarrage.
+- Migration SQLite 8 avec conservation des données et de l’ancienne couleur personnalisée.
+- Licence et référence Worket incluses dans les ressources et la documentation.
+
 ## 0.8.1
 
 - Correction de l’adresse manquante dans la configuration du plugin updater; installation manuelle nécessaire depuis 0.8.0.

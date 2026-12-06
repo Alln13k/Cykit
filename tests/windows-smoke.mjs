@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -22,6 +22,7 @@ const child = spawn(executable, {
   stdio: "ignore",
 });
 let ws;
+let restoreAppearance;
 
 async function eventually(check, timeout = 15_000) {
   const end = Date.now() + timeout;
@@ -78,7 +79,7 @@ try {
   }
 
   async function evaluate(expression) {
-    const result = await send("Runtime.evaluate", { expression, returnByValue: true });
+    const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
     assert.ok(!result.exceptionDetails, result.exceptionDetails?.text);
     return result.result.value;
   }
@@ -92,7 +93,7 @@ try {
   }
 
   try {
-    await eventually(async () => await evaluate("document.documentElement.style.getPropertyValue('--accent')"));
+    await eventually(async () => await evaluate("document.documentElement.style.getPropertyValue('--ember')"));
   } catch (error) {
     console.error("État du démarrage:", await evaluate("({ text: document.body.innerText, accent: document.documentElement.style.getPropertyValue('--accent'), tauri: Boolean(window.__TAURI_INTERNALS__) })"));
     throw error;
@@ -142,13 +143,57 @@ try {
   await expectHeading("Tout commence ici.", "It starts here.");
   await click("nav a[href='#reglages']");
   await expectHeading("Réglages", "Settings");
-  const initialAccent = await evaluate("document.querySelector('.color-custom input[type=text]').value");
-  await click(initialAccent === "#64C99B" ? ".swatch-purple" : ".swatch-green");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) !== initialAccent);
+  const original = await evaluate("window.__TAURI_INTERNALS__.invoke('preferences_read').then(p => p.appearance)");
+  restoreAppearance = () => evaluate(`window.__TAURI_INTERNALS__.invoke('appearance_save', { appearance: ${JSON.stringify(original)} })`);
+  assert.equal(await evaluate("document.querySelectorAll('[data-theme-card]').length"), 9);
+  if (process.argv.includes("--appearance")) {
+    const choose = async (group, value) => {
+      await evaluate(`(() => { const group = Array.from(document.querySelectorAll('.settings-section [role=group]')).find(e => ${JSON.stringify(group)}.includes(e.getAttribute('aria-label'))); Array.from(group.querySelectorAll('button')).find(b => ${JSON.stringify(value)}.includes(b.textContent)).click(); })()`);
+    };
+    await choose(["Mode clair ou sombre", "Light or dark mode"], ["Clair", "Light"]);
+    await eventually(async () => await evaluate("document.documentElement.dataset.theme === 'light'"));
+    const lightInk = await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink')");
+    for (const id of ["graphite", "horizon", "ocean", "foret", "aurore", "sable", "minuit", "cerise"]) {
+      await click(`[data-theme-card='${id}']`);
+      await eventually(async () => (await evaluate("document.documentElement.dataset.appTheme")) === id);
+    }
+    await delay(250);
+    if (process.env.Cykit_THEME_IMAGE) await writeFile(`${process.env.Cykit_THEME_IMAGE}-light.png`, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    await click("[data-theme-card=custom]");
+    assert.equal(await evaluate("document.querySelectorAll('.theme-editor input[type=color]').length"), 3);
+    await evaluate(`(() => { const field = document.querySelector('.range-field input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '100'); field.dispatchEvent(new Event('input', { bubbles: true })); field.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await eventually(async () => await evaluate("document.documentElement.style.getPropertyValue('--glass-thick') === 'rgba(255, 255, 255, 1)'"));
+    await choose(["Taille du texte", "Text size"], ["Large"]);
+    await eventually(async () => await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fs-md').trim() === '15px'"));
+    await evaluate("document.querySelector('.theme-gallery').closest('section').querySelector('.switch').click()");
+    await eventually(async () => await evaluate("document.documentElement.dataset.transparency === 'reduced' && document.documentElement.style.getPropertyValue('--glass-thick') === ''"));
+    await choose(["Mode clair ou sombre", "Light or dark mode"], ["Système", "System"]);
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+    await eventually(async () => await evaluate("document.documentElement.dataset.theme === 'dark'"));
+    assert.notEqual(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink')"), lightInk);
+    await choose(["Boutons de la fenêtre", "Window controls"], ["Windows"]);
+    await eventually(async () => await evaluate("document.documentElement.dataset.controls === 'windows' && getComputedStyle(document.querySelector('.traffic')).display === 'none'"));
+    await choose(["Boutons de la fenêtre", "Window controls"], ["macOS"]);
+    await eventually(async () => await evaluate("document.documentElement.dataset.controls === 'mac'"));
+    if (process.env.Cykit_THEME_IMAGE) await writeFile(`${process.env.Cykit_THEME_IMAGE}-custom.png`, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    await click("[data-theme-card=ocean]");
+    await eventually(async () => await evaluate("document.documentElement.style.getPropertyValue('--fs-md') === '' && document.documentElement.style.getPropertyValue('--r-window') === ''"));
+    await eventually(async () => await evaluate("window.__TAURI_INTERNALS__.invoke('preferences_read').then(p => p.appearance.appTheme === 'ocean')"));
+    await evaluate("window.__TAURI_INTERNALS__.invoke('backup_create')");
+    assert.ok((await evaluate("window.__TAURI_INTERNALS__.invoke('backup_list')")).length > 0);
+    assert.equal(await evaluate("window.__TAURI_INTERNALS__.invoke('backup_restore', { fileName: '../cykit.sqlite3', confirmed: true }).then(() => false, () => true)"), true);
+    console.log("Thèmes clair/sombre/système, éditeur, transparence, contrôles et sauvegardes vérifiés");
+  }
+  const nextTheme = original.appTheme === "ocean" ? "foret" : "ocean";
+  await click(`[data-theme-card='${nextTheme}']`);
+  await eventually(async () => (await evaluate("document.documentElement.dataset.appTheme")) === nextTheme);
+  await eventually(async () => (await evaluate("window.__TAURI_INTERNALS__.invoke('preferences_read').then(p => p.appearance.appTheme)")) === nextTheme);
+  await eventually(async () => await evaluate("Array.from(document.querySelectorAll('.settings [role=status]')).some(element => /Apparence enregistrée|Appearance saved/.test(element.textContent))"));
   await click("nav a[href='#accueil']");
   await expectHeading("Tout commence ici.", "It starts here.");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) === initialAccent);
-  console.log("Lecture des réglages et aperçu temporaire vérifiés");
+  await eventually(async () => (await evaluate("document.documentElement.dataset.appTheme")) === nextTheme);
+  await restoreAppearance();
+  console.log("Galerie Worket et enregistrement automatique du thème vérifiés");
   const fullscreen = ".traffic-fullscreen";
   await click(fullscreen);
   await eventually(async () => (await evaluate("document.querySelector('.traffic-fullscreen').getAttribute('aria-pressed')")) === "true");
@@ -162,6 +207,7 @@ try {
   assert.equal(exitCode, 0);
   console.log("Fermeture de la fenêtre vérifiée");
 } finally {
+  if (restoreAppearance && ws?.readyState === WebSocket.OPEN) await restoreAppearance().catch(() => {});
   ws?.close();
   if (child.exitCode === null && child.pid) {
     const exit = once(child, "exit");

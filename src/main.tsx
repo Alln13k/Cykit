@@ -8,11 +8,13 @@ import { copy, type Copy } from "./copy.ts";
 import { Catalog } from "./Notebook.tsx";
 import { Dashboard } from "./Dashboard.tsx";
 import { routeFromHash, routes, type Route } from "./navigation.ts";
-import { accentInk, type Preferences } from "./preferences.ts";
+import { type Appearance, type Preferences } from "./preferences.ts";
+import { useAppearance } from "./useAppearance.ts";
 import { PreferencesPage } from "./PreferencesPage.tsx";
 import { Sessions } from "./Sessions.tsx";
 import { WindowControls } from "./WindowControls.tsx";
 import "./style.css";
+import "./theme-settings.css";
 import { Updates } from "./Updates.tsx";
 
 const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: FolderKanban, "a-propos": Info, reglages: Settings };
@@ -22,11 +24,11 @@ function App() {
   const [version, setVersion] = useState<string>();
   const [preferences, setPreferences] = useState<Preferences>();
   const [loadError, setLoadError] = useState(false);
-  const [preview, setPreview] = useState<string>();
+  const [preview, setPreview] = useState<Appearance>();
   const content = useRef<HTMLElement>(null);
   const locale = preferences?.locale ?? "fr";
   const labels = copy[locale];
-  const accent = preview ?? preferences?.accent;
+  const { mode, windowError } = useAppearance(preview ?? preferences?.appearance);
   const [backgroundNotices, setBackgroundNotices] = useState<string[]>([]);
 
   useEffect(() => {
@@ -74,7 +76,10 @@ function App() {
       () => { if (mounted) setVersion(""); },
     );
     invoke<Preferences>("preferences_read").then(
-      (stored) => { if (mounted) setPreferences(stored); },
+      (stored) => {
+        if (mounted) setPreferences(stored);
+        void invoke("backup_automatic").catch(() => { if (mounted) setLoadError(true); });
+      },
       () => { if (mounted) setLoadError(true); },
     );
     return () => { mounted = false; };
@@ -82,14 +87,12 @@ function App() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    if (accent) {
-      document.documentElement.style.setProperty("--accent", accent);
-      document.documentElement.style.setProperty("--accent-ink", accentInk(accent));
-    } else {
-      document.documentElement.style.removeProperty("--accent");
-      document.documentElement.style.removeProperty("--accent-ink");
-    }
-  }, [accent, locale]);
+  }, [locale]);
+
+  async function saveAppearance(appearance: Appearance) {
+    const saved = await invoke<Appearance>("appearance_save", { appearance });
+    setPreferences(current => current ? { ...current, appearance: saved } : current);
+  }
 
   async function save(draft: Preferences) {
     const saved = await invoke<Preferences>("preferences_save", { preferences: draft });
@@ -124,15 +127,16 @@ function App() {
       <main className="stage pane" ref={content} tabIndex={-1}>
         <div className="stage-drag" data-tauri-drag-region />
         <div className="page">
-          <Updates english={locale === "en"} expanded={route === "a-propos"} />
+          {(loadError || windowError) && <p role="alert" className="inline-error">{windowError ? labels.windowError : labels.storageError}</p>}
           {backgroundNotices.length > 0 && <div role="status" className="about pane">{backgroundNotices.map((notice, index) => <p key={index}>{notice}</p>)}</div>}
           {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
           <div hidden={route !== "espaces"}><Sessions labels={labels} notifications={preferences?.notifications ?? true} /></div>
           {route === "outils" && <Catalog english={locale === "en"} />}
           {route === "a-propos" && <About labels={labels} version={version} />}
           {route === "reglages" && (preferences
-            ? <PreferencesPage initial={preferences} labels={labels} onPreview={setPreview} onSave={save} />
+            ? <PreferencesPage initial={preferences} labels={labels} mode={mode} onPreview={setPreview} onAppearanceSave={saveAppearance} onSave={save} />
             : <p role="status">{loadError ? labels.storageError : labels.loading}</p>)}
+          <Updates english={locale === "en"} expanded={route === "a-propos" || route === "reglages"} automatic={preferences?.checkUpdates} currentVersion={version} />
         </div>
       </main>
     </div>

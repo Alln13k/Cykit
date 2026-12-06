@@ -76,7 +76,7 @@ def main():
     upload(signature, "text/plain")
     manifest = {
         "version": version,
-        "notes": "Mises à jour publiques sans jeton GitHub, avec vérification des signatures.",
+        "notes": "Thèmes Worket clair/sombre/système, thème personnalisé, sauvegardes locales et réglages de mise à jour.",
         "platforms": {"windows-x86_64": {"url": f"https://github.com/{REPO}/releases/download/{tag}/{installer.name}", "signature": signature.read_text().strip()}},
     }
     manifest_path = bundle / "latest.json"

@@ -1,99 +1,102 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RootMeSettings } from "./Notebook.tsx";
-import { useState, type FormEvent } from "react";
+import { ThemeSettings } from "./ThemeSettings.tsx";
+import { Backups } from "./Backups.tsx";
 import type { Copy } from "./copy.ts";
-import { validAccent, type Locale, type Preferences } from "./preferences.ts";
+import type { Appearance, Locale, Preferences } from "./preferences.ts";
+import type { Mode } from "./themes.ts";
 
-const accents = [
-  { id: "blue", value: "#3D9BFF" },
-  { id: "red", value: "#F57978" },
-  { id: "purple", value: "#B9A1F9" },
-  { id: "green", value: "#64C99B" },
-] as const;
-
-export function PreferencesPage({ initial, labels, onPreview, onSave }: {
+export function PreferencesPage({ initial, labels, mode, onPreview, onAppearanceSave, onSave }: {
   initial: Preferences;
   labels: Copy;
-  onPreview: (accent: string) => void;
+  mode: Mode;
+  onPreview: (appearance: Appearance) => void;
+  onAppearanceSave: (appearance: Appearance) => Promise<void>;
   onSave: (preferences: Preferences) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(initial);
+  const [appearance, setAppearance] = useState(initial.appearance);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<"saved" | "error">();
-  const invalidAccent = !validAccent.test(draft.accent);
+  const [appearanceStatus, setAppearanceStatus] = useState<"saving" | "saved" | "error">();
+  const timer = useRef<number | undefined>(undefined);
+  const pending = useRef<Appearance | undefined>(undefined);
+  const queue = useRef(Promise.resolve());
+  const savedAppearance = useRef(initial.appearance);
+  const revision = useRef(0);
+  const english = labels.nav.accueil === "Home";
+  const t = (fr: string, en: string) => english ? en : fr;
+
+  function flush() {
+    const next = pending.current;
+    if (!next) return;
+    pending.current = undefined;
+    const currentRevision = revision.current;
+    queue.current = queue.current.then(async () => {
+      try {
+        await onAppearanceSave(next);
+        savedAppearance.current = next;
+        if (revision.current === currentRevision) setAppearanceStatus("saved");
+      } catch {
+        if (revision.current === currentRevision) {
+          setAppearance(savedAppearance.current);
+          onPreview(savedAppearance.current);
+          setAppearanceStatus("error");
+        }
+      }
+    });
+  }
+
+  useEffect(() => () => { window.clearTimeout(timer.current); flush(); }, []);
+
+  function editAppearance(next: Appearance) {
+    revision.current++;
+    setAppearance(next);
+    onPreview(next);
+    pending.current = next;
+    setAppearanceStatus("saving");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(flush, 300);
+  }
 
   function edit(update: Partial<Preferences>) {
-    setDraft((current) => ({ ...current, ...update }));
+    setDraft(current => ({ ...current, ...update }));
     setMessage(undefined);
-    if (update.accent && validAccent.test(update.accent)) onPreview(update.accent);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (invalidAccent || saving) return;
+    if (saving) return;
     setSaving(true);
-    try {
-      await onSave({ ...draft, accent: draft.accent.toUpperCase() });
-      setMessage("saved");
-    } catch {
-      setMessage("error");
-    } finally {
-      setSaving(false);
-    }
+    flush();
+    await queue.current;
+    try { await onSave({ ...draft, appearance: savedAppearance.current }); setMessage("saved"); }
+    catch { setMessage("error"); }
+    finally { setSaving(false); }
   }
 
-  return (
-    <>
-      <header className="page-header"><h1>{labels.nav.reglages}</h1></header>
-      <form className="settings" onSubmit={(event) => void save(event)}>
-        <fieldset className="about pane" disabled={saving}>
-          <legend className="visually-hidden">{labels.titleAppearance}</legend>
-          <h2 aria-hidden="true">{labels.titleAppearance}</h2>
-          <label className="field">{labels.language}
-            <select value={draft.locale} onChange={(event) => edit({ locale: event.currentTarget.value as Locale })}>
-              <option value="fr">{labels.french}</option>
-              <option value="en">{labels.english}</option>
-            </select>
-          </label>
-          <div className="field">
-            <span id="accent-colors">{labels.accent}</span>
-            <div className="swatches" role="group" aria-labelledby="accent-colors">
-              {accents.map(({ id, value }, index) => (
-                <button key={id} type="button" className={`swatch swatch-${id}`} aria-pressed={draft.accent.toUpperCase() === value}
-                  onClick={() => edit({ accent: value })}>{labels.colors[index]}</button>
-              ))}
-            </div>
-          </div>
-          <div className="color-custom">
-            <label className="field">{labels.custom}
-              <input type="color" value={invalidAccent ? initial.accent : draft.accent}
-                onChange={(event) => edit({ accent: event.currentTarget.value })} />
-            </label>
-            <label className="field">{labels.hex}
-              <input type="text" maxLength={7} value={draft.accent} aria-invalid={invalidAccent}
-                aria-describedby={invalidAccent ? "hex-error" : undefined} onChange={(event) => edit({ accent: event.currentTarget.value })} />
-            </label>
-          </div>
-          {invalidAccent && <p className="inline-error" id="hex-error">{labels.invalidHex}</p>}
+  return <>
+    <header className="page-header"><h1>{labels.nav.reglages}</h1></header>
+    <div className="settings">
+      <ThemeSettings value={appearance} mode={mode} english={english} onChange={editAppearance} />
+      {appearanceStatus && <p role={appearanceStatus === "error" ? "alert" : "status"}>{appearanceStatus === "saving" ? labels.saving : appearanceStatus === "error" ? labels.saveError : t("Apparence enregistrée automatiquement.", "Appearance saved automatically.")}</p>}
+      <form className="settings" onSubmit={event => void save(event)}>
+        <fieldset className="settings-section about pane" disabled={saving}>
+          <legend className="visually-hidden">{t("Général", "General")}</legend><h2>{t("Général", "General")}</h2>
+          <label className="setting-row"><span>{labels.language}</span><select value={draft.locale} onChange={event => edit({ locale: event.currentTarget.value as Locale })}><option value="fr">{labels.french}</option><option value="en">{labels.english}</option></select></label>
+          <label className="setting-row"><span>{labels.goal} ({labels.minutes})</span><input type="number" min="15" max="10080" required value={draft.weeklyGoalMinutes || ""} onChange={event => edit({ weeklyGoalMinutes: Number(event.target.value) })} /></label>
+          <label className="setting-row"><span>{labels.notifications}</span><input type="checkbox" className="switch" checked={draft.notifications} onChange={event => edit({ notifications: event.target.checked })} /></label>
+          <label className="setting-row"><span>{labels.browser}</span><input type="checkbox" className="switch" checked={draft.browser} onChange={event => edit({ browser: event.target.checked })} /></label>
         </fieldset>
-        <fieldset className="about pane" disabled={saving}>
-          <legend className="visually-hidden">{labels.training}</legend>
-          <h2 aria-hidden="true">{labels.training}</h2>
-          <label className="field">{labels.goal} ({labels.minutes})
-            <input type="number" min="15" max="10080" required value={draft.weeklyGoalMinutes || ""}
-              onChange={(event) => edit({ weeklyGoalMinutes: Number(event.currentTarget.value) })} />
-          </label>
-          <label className="check"><input type="checkbox" checked={draft.notifications}
-            onChange={(event) => edit({ notifications: event.currentTarget.checked })} />{labels.notifications}</label>
-          <label className="check"><input type="checkbox" checked={draft.browser}
-            onChange={(event) => edit({ browser: event.currentTarget.checked })} />{labels.browser}</label>
+        <fieldset className="settings-section about pane" disabled={saving}>
+          <legend className="visually-hidden">{t("Sauvegardes et mises à jour", "Backups and updates")}</legend><h2>{t("Sauvegardes et mises à jour", "Backups and updates")}</h2>
+          <label className="setting-row"><span>{t("Nombre de sauvegardes conservées", "Backups to keep")}</span><input type="number" min="1" max="90" required value={draft.backupKeep || ""} onChange={event => edit({ backupKeep: Number(event.target.value) })} /></label>
+          <label className="setting-row"><span>{t("Vérifier automatiquement au démarrage", "Check for updates at startup")}</span><input type="checkbox" className="switch" checked={draft.checkUpdates} onChange={event => edit({ checkUpdates: event.target.checked })} /></label>
         </fieldset>
-        <div className="settings-submit">
-          <button type="submit" className="primary" disabled={saving || invalidAccent}>{saving ? labels.saving : labels.save}</button>
-          {message === "saved" && <span role="status">{labels.saved}</span>}
-          {message === "error" && <span role="alert" className="inline-error">{labels.saveError}</span>}
-        </div>
+        <div className="settings-submit"><button type="submit" className="primary" disabled={saving}>{saving ? labels.saving : labels.save}</button>{message && <span role={message === "error" ? "alert" : "status"}>{message === "saved" ? labels.saved : labels.saveError}</span>}</div>
       </form>
-      <RootMeSettings english={labels.nav.accueil === "Home"} />
-    </>
-  );
+      <Backups english={english} />
+      <RootMeSettings english={english} />
+    </div>
+  </>;
 }

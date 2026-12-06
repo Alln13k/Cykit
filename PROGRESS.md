@@ -1,5 +1,13 @@
 # Progression Cykit
 
+## Version 0.9.0 — Thèmes et réglages Worket
+
+Les huit palettes Worket et leurs modes clair/sombre/système sont intégrés, avec galerie, éditeur personnalisé, réduction de transparence et contrôles natifs Windows/macOS. L’apparence s’enregistre automatiquement. Les réglages Cykit sont conservés et complétés par la rétention des sauvegardes et le contrôle de vérification des mises à jour au démarrage.
+
+La migration SQLite 8 préserve les données existantes et l’ancienne couleur personnalisée. Les sauvegardes utilisent des instantanés SQLite cohérents. La restauration prépare une copie validée, sauvegarde l’état courant puis s’applique au redémarrage.
+
+Validation : 23 tests Rust, 7 tests TypeScript, formatage et Clippy. Le parcours WebView2 `--appearance` passe sur un identifiant de validation distinct, avec vérification publique de version, tous les préréglages, modes, éditeur, contrôles et sauvegarde. La restauration de la base est vérifiée par un test SQLite; aucun état réel utilisateur n’a été restauré pour ces essais.
+
 ## Version 0.8.1 — Accès public
 
 Le dépôt est public et le système de mise à jour fonctionne sans jeton. L’interface de configuration et les commandes de gestion du jeton sont retirées. L’entrée du coffre réservée à l’ancien updater est supprimée sans lecture; la clé Root-Me reste indépendante.

@@ -1,17 +1,21 @@
-Cykit 0.8.1 simplifie les mises à jour avec l’accès public au dépôt GitHub.
+Cykit 0.9.0 reprend le système de thèmes et les réglages d’apparence de Worket.
 
-- Vérification automatique au démarrage et vérification manuelle dans À propos.
-- Bouton Mettre à jour avec confirmation, téléchargement HTTPS et vérification de signature liée à la version.
-- Plus de jeton GitHub, de champ de configuration ou d’authentification pour les mises à jour.
-- Ancienne entrée du coffre des mises à jour supprimée automatiquement sans lire son contenu; coffre Root-Me conservé.
-- Refus d’installation pendant une autre installation ou lorsque des terminaux sont ouverts.
-- Conservation des sessions CTF, notes, paramètres et données Root-Me de l’installation précédente.
-- Nouvelle icône de drapeau noir en 3D sur fond blanc.
+- Huit thèmes complets : Graphite, Horizon, Océan, Forêt, Aurore, Sable, Minuit et Cerise.
+- Variantes claire et sombre, ou adaptation automatique au système.
+- Mon thème : couleurs principale et secondaire, teinte du fond, transparence du verre, arrondis et taille du texte.
+- Aperçu immédiat et enregistrement automatique de l’apparence.
+- Option de réduction de transparence et choix entre pastilles macOS et barre de titre native Windows.
+- Couleurs et taille des terminaux actualisées sans arrêter les processus.
+- Sauvegardes automatiques quotidiennes de la base SQLite, sauvegarde manuelle et nombre de copies conservées réglable.
+- Restauration confirmée au redémarrage, avec sauvegarde préalable de l’état actuel.
+- Option de vérification des mises à jour au démarrage.
 
-Installation : télécharger et lancer `Cykit_0.8.1_x64-setup.exe`. La 0.8.0 avait une configuration d’adresse manquante dans le plugin updater : installe cette correction manuellement. La 0.8.1 vérifie ensuite les versions publiques sans authentification.
+La migration conserve les sessions, notes, favoris, préférences et dispositions de terminaux. Une ancienne couleur d’accent personnalisée est reprise dans Mon thème. Les clés Root-Me restent dans le coffre Windows et ne sont pas incluses dans les sauvegardes SQLite.
 
-Les fichiers et le manifeste sont accessibles publiquement. Les paquets restent vérifiés avec une signature cryptographique liée à la version. Aucun jeton ni clé de signature privée n’est intégré au logiciel.
+Installation : utiliser Mettre à jour depuis Cykit 0.8.1, ou lancer `Cykit_0.9.0_x64-setup.exe`. Depuis la version 0.8.0, installer manuellement cette version pour corriger l’ancienne configuration de l’updater.
 
-Windows x64 uniquement pour cette release. WebView2 est requis; l’installateur peut télécharger son runtime si nécessaire. L’installateur n’a pas de signature Authenticode : Windows peut afficher un avertissement d’éditeur inconnu. La signature `.sig` sert à vérifier les mises à jour dans Cykit.
+Validation : 23 tests Rust et 7 tests TypeScript, contrôle de formatage et Clippy, compilation Windows. Un parcours WebView2 sur un profil de validation distinct vérifie les palettes, les modes, l’éditeur personnalisé, les changements de barre de titre, l’enregistrement automatique et la création d’une sauvegarde. La restauration de données SQLite est couverte par un test d’instantané/restauration.
 
-Les intégrations WSL2 et Kali Linux feront l’objet d’une phase ultérieure.
+Windows x64 uniquement pour cette release. La signature cryptographique de mise à jour est vérifiée; l’installateur ne dispose pas de certificat Authenticode. Les fichiers d’exercices et les clés du coffre ne sont pas copiés par les sauvegardes. Avant une restauration, enregistrer les notes et fermer les terminaux.
+
+La référence Worket et sa licence MIT sont incluses. Aucun module WSL2 ou Kali Linux n’est ajouté dans cette version.

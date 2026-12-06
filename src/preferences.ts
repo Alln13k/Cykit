@@ -1,4 +1,12 @@
 export type Locale = "fr" | "en";
+import type { CustomTheme, ThemeId } from "./themes.ts";
+export type Appearance = {
+  theme: "system" | "light" | "dark";
+  appTheme: ThemeId;
+  customTheme: CustomTheme;
+  reduceTransparency: boolean;
+  windowControls: "mac" | "windows";
+};
 
 export type Preferences = {
   locale: Locale;
@@ -6,6 +14,9 @@ export type Preferences = {
   weeklyGoalMinutes: number;
   notifications: boolean;
   browser: boolean;
+  appearance: Appearance;
+  backupKeep: number;
+  checkUpdates: boolean;
 };
 
 export const validAccent = /^#[0-9a-f]{6}$/i;

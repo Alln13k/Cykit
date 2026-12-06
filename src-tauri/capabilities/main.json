@@ -5,6 +5,12 @@
     "main"
   ],
   "permissions": [
+    "core:window:allow-set-decorations",
+    "allow-appearance-save",
+    "allow-backup-list",
+    "allow-backup-create",
+    "allow-backup-automatic",
+    "allow-backup-restore",
     "allow-update-check",
     "allow-update-install",
     "core:app:allow-version",
