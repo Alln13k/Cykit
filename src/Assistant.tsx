@@ -1,4 +1,6 @@
+import { Button, Input, Textarea, Select } from "./ui.tsx";
 import { useEffect, useRef, useState } from "react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import Markdown from "react-markdown";
@@ -65,7 +67,7 @@ export function GroqSettings() {
       </p>
       <label className="field">
         Clé API personnelle
-        <input
+        <Input
           type={show ? "text" : "password"}
           value={key}
           onChange={(e) => setKey(e.target.value)}
@@ -74,34 +76,34 @@ export function GroqSettings() {
         />
       </label>
       <div className="platforms">
-        <button
+        <Button
           type="button"
           className="secondary"
           onClick={() => setShow(!show)}
         >
           {show ? "Masquer" : "Afficher"}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={busy || !key}
           onClick={() => void act("save")}
         >
           Enregistrer
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={busy || !present}
           onClick={() => void act("test")}
         >
           Tester la connexion
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={busy || !present}
           onClick={() => void act("delete")}
         >
           Supprimer la clé
-        </button>
+        </Button>
       </div>
       <p role="status">{status}</p>
       <small>
@@ -119,7 +121,7 @@ function RichText({ text }: { text: string }) {
       components={{
         pre: ({ children }) => (
           <div className="assistant-code">
-            <button
+            <Button
               type="button"
               className="secondary"
               onClick={(e) => {
@@ -130,7 +132,7 @@ function RichText({ text }: { text: string }) {
               }}
             >
               Copier
-            </button>
+            </Button>
             <pre>{children}</pre>
           </div>
         ),
@@ -160,6 +162,13 @@ export function Assistant({ active }: { active: boolean }) {
     { id: string; name: string; description: string }[]
   >([]);
   const end = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  const [deleting, setDeleting] = useState<number>();
+  useEffect(() => {
+    const node = composer.current;
+    if (node) { node.style.height = 'auto'; node.style.height = `${Math.min(220, Math.max(56, node.scrollHeight))}px`; }
+  }, [text]);
   async function refresh() {
     setThreads(await invoke("assistant_history", { id: null, delete: false }));
   }
@@ -279,6 +288,17 @@ export function Assistant({ active }: { active: boolean }) {
   }
   return (
     <section className="assistant">
+      <dialog ref={deleteDialog} className="page-search pane" aria-labelledby="delete-thread-title">
+        <h2 id="delete-thread-title">Supprimer cette conversation ?</h2>
+        <p>Cette conversation sera supprimée de l’historique local.</p>
+        <div className="platforms"><Button type="button" onClick={() => deleteDialog.current?.close()}>Annuler</Button><Button type="button" className="primary" disabled={busy || deleting === undefined} onClick={() => {
+          setBusy(true);
+          void invoke('assistant_history', {id: deleting, delete: true}).then(async () => {
+            if (id === deleting) { setId(undefined); setMessages([]); setActions([]); setCards([]); }
+            await refresh(); deleteDialog.current?.close();
+          }).catch(e => setError(String(e))).finally(() => setBusy(false));
+        }}>Supprimer</Button></div>
+      </dialog>
       <header className="page-header">
         <h1>Assistant</h1>
         <p>
@@ -288,35 +308,30 @@ export function Assistant({ active }: { active: boolean }) {
       </header>
       <div className="assistant-layout">
         <aside className="about pane assistant-history">
-          <button disabled={busy} onClick={() => void open()}>
+          <Button disabled={busy} onClick={() => void open()}>
             Nouvelle conversation
-          </button>
+          </Button>
           {threads.map((t) => (
             <div key={t.id} className="assistant-thread">
-              <button
+              <Button
                 className="secondary"
                 disabled={busy}
                 aria-current={id === t.id ? "true" : undefined}
                 onClick={() => void open(t.id)}
               >
                 {t.title}
-              </button>
-              <button
+              </Button>
+              <Button
                 className="secondary"
                 disabled={busy}
                 aria-label={`Supprimer ${t.title}`}
                 onClick={() => {
-                  if (window.confirm("Supprimer cette conversation locale ?"))
-                    void invoke("assistant_history", { id: t.id, delete: true })
-                      .then(async () => {
-                        if (id === t.id) await open();
-                        await refresh();
-                      })
-                      .catch((e) => setError(String(e)));
+                  setDeleting(t.id);
+                  deleteDialog.current?.showModal();
                 }}
               >
                 ×
-              </button>
+              </Button>
             </div>
           ))}
         </aside>
@@ -324,7 +339,7 @@ export function Assistant({ active }: { active: boolean }) {
           <div className="assistant-context">
             <label className="field">
               Environnement
-              <select
+              <Select
                 disabled={busy}
                 value={environment}
                 onChange={(e) => setEnvironment(e.target.value)}
@@ -334,11 +349,11 @@ export function Assistant({ active }: { active: boolean }) {
                     {e.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="field">
               Partager une session CTF
-              <select
+              <Select
                 disabled={busy}
                 value={session}
                 onChange={(e) => setSession(e.target.value)}
@@ -349,7 +364,7 @@ export function Assistant({ active }: { active: boolean }) {
                     {s.title || `Session ${s.id}`}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
           <small>
@@ -367,13 +382,13 @@ export function Assistant({ active }: { active: boolean }) {
                   "M’aider à analyser une application web",
                   "Expliquer une vulnérabilité",
                 ].map((s) => (
-                  <button
+                  <Button
                     key={s}
                     className="secondary"
                     onClick={() => setText(s)}
                   >
-                    {s}
-                  </button>
+                    <span>{s}</span><ArrowUpRight size={17} aria-hidden="true" />
+                  </Button>
                 ))}
               </div>
             )}
@@ -430,16 +445,16 @@ export function Assistant({ active }: { active: boolean }) {
                 <p>{a.result}</p>
               ) : (
                 <div className="platforms">
-                  <button disabled={busy} onClick={() => void confirm(a, true)}>
+                  <Button disabled={busy} onClick={() => void confirm(a, true)}>
                     Confirmer l’action
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     disabled={busy}
                     className="secondary"
                     onClick={() => void confirm(a, false)}
                   >
                     Annuler
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -459,15 +474,20 @@ export function Assistant({ active }: { active: boolean }) {
             <label className="visually-hidden" htmlFor="assistant-message">
               Message
             </label>
-            <textarea
+            <Textarea
+              ref={composer}
+              rows={1}
               id="assistant-message"
               maxLength={32000}
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Décris ton besoin ou colle les résultats de ton scan…"
               disabled={busy}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); }
+              }}
             />
-            <button disabled={busy || !text.trim()}>Envoyer</button>
+            <div className="assistant-compose-footer"><span>{busy ? 'Génération en cours…' : 'Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne'}</span><Button className="primary assistant-send" disabled={busy || !text.trim()} aria-label="Envoyer le message" title="Envoyer le message"><ArrowUp size={18} aria-hidden="true" /></Button></div>
           </form>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Button } from "./ui.tsx";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef, useState } from "react";
@@ -61,15 +62,15 @@ export function Updates({ english, expanded, automatic, currentVersion }: { engl
     <p>{t("Version installée", "Installed version")} <strong>{currentVersion ?? "…"}</strong></p>
     {update && <><p>{t("Une nouvelle version est disponible :", "A new version is available:")} <strong>{update.version}</strong></p><p style={{ whiteSpace: "pre-wrap" }}>{update.notes}</p></>}
     <div className="platforms">
-      <button type="button" className="secondary" disabled={busy} onClick={() => void check()}>{t("Vérifier les mises à jour", "Check for updates")}</button>
-      {update && <button type="button" className="primary" disabled={busy} onClick={() => dialog.current?.showModal()}>{t("Mettre à jour", "Update now")}</button>}
+      <Button type="button" className="secondary" disabled={busy} onClick={() => void check()}>{t("Vérifier les mises à jour", "Check for updates")}</Button>
+      {update && <Button type="button" className="primary" disabled={busy} onClick={() => dialog.current?.showModal()}>{t("Mettre à jour", "Update now")}</Button>}
     </div>
     {(busy || status) && <p role="status">{status || t("Vérification…", "Checking…")}</p>}
     {progress && <><progress max={1} value={progress.total ? progress.downloaded / progress.total : undefined} aria-label={t("Téléchargement de la mise à jour", "Update download")} />{progress.total && <span> {Math.round(progress.downloaded / progress.total * 100)} %</span>}</>}
     <dialog ref={dialog} className="page-search pane">
       <h2>{t("Installer la mise à jour ?", "Install the update?")}</h2>
       <p>{t("Enregistre tes notes et ferme tes terminaux. Cykit se fermera pour lancer l’installateur. Tes données locales seront conservées.", "Save your notes and close your terminals. Cykit will close to launch the installer. Your local data will be preserved.")}</p>
-      <div className="platforms"><button className="secondary" onClick={() => dialog.current?.close()}>{t("Annuler", "Cancel")}</button><button className="primary" onClick={() => void install()}>{t("Mettre à jour", "Update now")}</button></div>
+      <div className="platforms"><Button className="secondary" onClick={() => dialog.current?.close()}>{t("Annuler", "Cancel")}</Button><Button className="primary" onClick={() => void install()}>{t("Mettre à jour", "Update now")}</Button></div>
     </dialog>
   </section>;
 }

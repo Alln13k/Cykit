@@ -1,3 +1,4 @@
+import { Button, Input, Select } from "./ui.tsx";
 import { invoke } from "@tauri-apps/api/core";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
@@ -121,9 +122,9 @@ export function TerminalPane({ item, onMove, onSize, onClose, labels }: {
         }
       }}>
         <strong>{item.kind.startsWith("wsl:") ? item.kind.slice(4) : item.kind === "cmd" ? "CMD" : item.kind === "powershell" || navigator.userAgent.includes("Windows") ? "PowerShell" : "Shell"} · {item.id}</strong>
-        <button type="button" title="Copier la sélection" onClick={() => { const text = instance.current?.getSelection(); if (text) void navigator.clipboard.writeText(text).catch(() => setProblem(true)); }}>Copier</button>
-        <button type="button" title="Coller dans le terminal" onClick={() => { void navigator.clipboard.readText().then(text => instance.current?.paste(text)).catch(() => setProblem(true)); }}>Coller</button>
-        <button type="button" aria-label={labels.terminalClose} onClick={onClose}>×</button>
+        <Button type="button" title="Copier la sélection" onClick={() => { const text = instance.current?.getSelection(); if (text) void navigator.clipboard.writeText(text).catch(() => setProblem(true)); }}>Copier</Button>
+        <Button type="button" title="Coller dans le terminal" onClick={() => { void navigator.clipboard.readText().then(text => instance.current?.paste(text)).catch(() => setProblem(true)); }}>Coller</Button>
+        <Button type="button" aria-label={labels.terminalClose} onClick={onClose}>×</Button>
       </div>
       {problem && <p role="alert">{labels.terminalError}</p>}
       <div className="terminal-host" ref={host} />
@@ -255,20 +256,20 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
     <section className="terminal-section">
       <div className="platforms">
         <h2>{labels.terminals}</h2>
-        <label className="field terminal-shell">{labels.nav.accueil === "Home" ? "Shell" : "Interpréteur"}<select value={shell} onChange={(event) => setShell(event.target.value)}>
+        <label className="field terminal-shell">{labels.nav.accueil === "Home" ? "Shell" : "Interpréteur"}<Select value={shell} onChange={(event) => setShell(event.target.value)}>
           {windowsPlatform ? <><option value="system">PowerShell</option><option value="cmd">CMD</option></> : <option value="system">Shell</option>}
           {distributions.map(d => <option key={d.id} value={d.id}>{d.name} (WSL)</option>)}
-        </select></label>
-        <label className="field">Dossier de travail<input value={cwd} onChange={event => setCwd(event.target.value)} placeholder="Dossier absolu, vide = défaut du shell" /></label>
-        <button type="button" className="secondary" disabled={busy || loadingSessions.has(sessionId) || !Object.hasOwn(windows, sessionId)} onClick={() => void create()}>{labels.terminalNew}</button>
-        {items.length > 1 && <><button type="button" className="secondary" onClick={() => arrange(false)}>{labels.terminalSide}</button><button type="button" className="secondary" onClick={() => arrange(true)}>{labels.terminalStack}</button></>}
+        </Select></label>
+        <label className="field">Dossier de travail<Input value={cwd} onChange={event => setCwd(event.target.value)} placeholder="Dossier absolu, vide = défaut du shell" /></label>
+        <Button type="button" className="secondary" disabled={busy || loadingSessions.has(sessionId) || !Object.hasOwn(windows, sessionId)} onClick={() => void create()}>{labels.terminalNew}</Button>
+        {items.length > 1 && <><Button type="button" className="secondary" onClick={() => arrange(false)}>{labels.terminalSide}</Button><Button type="button" className="secondary" onClick={() => arrange(true)}>{labels.terminalStack}</Button></>}
       </div>
-      {error && <div role="alert"><p>{labels.terminalError}</p>{!Object.hasOwn(windows, sessionId) && <button type="button" className="secondary" onClick={() => { setError(false); loaded.current.delete(sessionId); setRetry((value) => value + 1); }}>{labels.terminalRetry}</button>}</div>}
+      {error && <div role="alert"><p>{labels.terminalError}</p>{!Object.hasOwn(windows, sessionId) && <Button type="button" className="secondary" onClick={() => { setError(false); loaded.current.delete(sessionId); setRetry((value) => value + 1); }}>{labels.terminalRetry}</Button>}</div>}
       <dialog ref={confirmDialog} className="page-search pane" onClose={() => setClosing(undefined)}>
         <p>{labels.terminalConfirm}</p>
         <div className="platforms">
-          <button type="button" className="secondary" disabled={busy} onClick={() => confirmDialog.current?.close()}>{labels.terminalCancel}</button>
-          <button type="button" className="primary" disabled={busy || !closing} onClick={() => { if (closing) void close(closing.owner, closing.id); }}>{labels.terminalConfirmClose}</button>
+          <Button type="button" className="secondary" disabled={busy} onClick={() => confirmDialog.current?.close()}>{labels.terminalCancel}</Button>
+          <Button type="button" className="primary" disabled={busy || !closing} onClick={() => { if (closing) void close(closing.owner, closing.id); }}>{labels.terminalConfirmClose}</Button>
         </div>
       </dialog>
       {Object.entries(windows).map(([owner, panes]) => (

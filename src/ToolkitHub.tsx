@@ -1,3 +1,4 @@
+import { Button, Input, Textarea, Select } from "./ui.tsx";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 const TerminalPane = lazy(() =>
@@ -421,7 +422,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
       <div className="toolkit-toolbar about pane">
         <label className="field">
           Environnement cible
-          <select
+          <Select
             value={environment}
             onChange={(e) => setEnvironment(e.target.value)}
           >
@@ -432,17 +433,17 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 </option>
               ),
             )}
-          </select>
+          </Select>
         </label>
-        <button
+        <Button
           className="secondary"
           disabled={busy}
           onClick={() => void openTerminal()}
         >
           <TerminalSquare size={16} />
           Terminal
-        </button>
-        <button
+        </Button>
+        <Button
           className="secondary"
           disabled={busy || scanBusy}
           onClick={() =>
@@ -451,7 +452,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
         >
           <RefreshCw size={16} />
           Actualiser
-        </button>
+        </Button>
       </div>
       {page === "outils" && (
         <>
@@ -460,7 +461,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               <span>
                 <Search size={14} /> Rechercher
               </span>
-              <input
+              <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Nom, description, commande…"
@@ -468,7 +469,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
             </label>
             <label className="field">
               Catégorie
-              <select
+              <Select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -478,25 +479,25 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                     {name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="field">
               Système
-              <select value={os} onChange={(e) => setOs(e.target.value)}>
+              <Select value={os} onChange={(e) => setOs(e.target.value)}>
                 <option value="">Tous</option>
                 <option value="windows">Windows</option>
                 <option value="linux">Linux / WSL / Kali</option>
-              </select>
+              </Select>
             </label>
             <label className="field">
               Tri
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              <Select value={sort} onChange={(e) => setSort(e.target.value)}>
                 <option value="name">Alphabétique</option>
                 <option value="installed">Installés en premier</option>
-              </select>
+              </Select>
             </label>
             <label className="check">
-              <input
+              <Input
                 type="checkbox"
                 checked={installed}
                 onChange={(e) => setInstalled(e.target.checked)}
@@ -504,7 +505,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               Installés uniquement
             </label>
             <label className="check">
-              <input
+              <Input
                 type="checkbox"
                 checked={onlyFavorites}
                 onChange={(e) => setOnlyFavorites(e.target.checked)}
@@ -533,14 +534,14 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                     decoding="async"
                   />
                   <h2>{tool.name}</h2>
-                  <button
+                  <Button
                     className="tool-favorite secondary"
                     aria-label={`Favori ${tool.name}`}
                     aria-pressed={favorites.includes(tool.id)}
                     onClick={() => void favorite(tool)}
                   >
                     <Star size={16} />
-                  </button>
+                  </Button>
                 </div>
                 <p>{tool.description}</p>
                 <small>
@@ -563,20 +564,20 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                       : "Non vérifié"}
                 </p>
                 <div className="platforms">
-                  <button
+                  <Button
                     className="secondary"
                     onClick={() => void showDetail(tool)}
                   >
                     Voir la fiche
-                  </button>
+                  </Button>
                   {status(tool.id)?.installed && (
-                    <button
+                    <Button
                       className="secondary"
                       disabled={busy}
                       onClick={() => void openTerminal(tool)}
                     >
                       Lancer
-                    </button>
+                    </Button>
                   )}
                 </div>
               </article>
@@ -597,28 +598,28 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               administrateur et un redémarrage.
             </p>
             <div className="platforms">
-              <button
+              <Button
                 className="secondary"
                 disabled={busy}
                 onClick={() => void wsl("wsl-install")}
               >
                 Configurer WSL2
-              </button>
-              <button
+              </Button>
+              <Button
                 className="secondary"
                 disabled={busy || !inventory?.wslAvailable}
                 onClick={() => void wsl("wsl-update")}
               >
                 Mettre à jour WSL
-              </button>
-              <button
+              </Button>
+              <Button
                 className="secondary"
                 disabled={busy || !inventory?.wslAvailable}
                 onClick={() => void wsl("wsl-default2")}
               >
                 WSL2 pour les nouvelles distributions
-              </button>
-              <button
+              </Button>
+              <Button
                 className="primary"
                 disabled={
                   busy ||
@@ -630,7 +631,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 onClick={() => void wsl("kali-install")}
               >
                 Installer Kali Linux
-              </button>
+              </Button>
             </div>
             <p>
               WSL :{" "}
@@ -667,53 +668,53 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               pas que cette initialisation est terminée.
             </p>
             <div className="platforms">
-              <button
+              <Button
                 className="secondary"
                 disabled={busy}
                 onClick={() => void openTerminal()}
               >
                 Initialiser / Ouvrir un terminal
-              </button>
+              </Button>
               {current?.id.startsWith("wsl:") && (
                 <>
-                  <button
+                  <Button
                     className="secondary"
                     disabled={busy}
                     onClick={() => void wsl("distro-start")}
                   >
                     Démarrer
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     className="secondary"
                     disabled={busy}
                     onClick={() => void wsl("distro-stop")}
                   >
                     Arrêter
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     className="secondary"
                     disabled={busy}
                     onClick={() => void wsl("distro-restart")}
                   >
                     Redémarrer
-                  </button>
+                  </Button>
                   {current?.version === 1 && (
-                    <button
+                    <Button
                       className="secondary"
                       disabled={busy}
                       onClick={() => void wsl("distro-version2")}
                     >
                       Convertir vers WSL2…
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     className="secondary"
                     disabled={busy}
                     onClick={() => void wsl("distro-default")}
                   >
                     Définir par défaut
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     className="secondary"
                     onClick={() =>
                       void invoke("environment_files", {
@@ -722,17 +723,17 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                     }
                   >
                     Fichiers Linux
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     className="secondary"
                     disabled={busy}
                     onClick={() => void wsl("distro-delete")}
                   >
                     Supprimer la distribution…
-                  </button>
+                  </Button>
                 </>
               )}
-              <button
+              <Button
                 className="secondary"
                 onClick={() =>
                   void invoke<string>("environment_info", { id: environment })
@@ -741,24 +742,24 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 }
               >
                 Vérifier le fonctionnement et les ressources
-              </button>
+              </Button>
             </div>
             {current?.os === "linux" && (
               <div className="platforms">
-                <button
+                <Button
                   className="secondary"
                   disabled={busy}
                   onClick={() => void wsl("linux-update")}
                 >
                   Actualiser les index APT
-                </button>
-                <button
+                </Button>
+                <Button
                   className="secondary"
                   disabled={busy}
                   onClick={() => void wsl("linux-upgrade")}
                 >
                   Mettre à niveau les paquets…
-                </button>
+                </Button>
               </div>
             )}
             <pre className="tool-output">{info}</pre>
@@ -767,7 +768,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
             <h2>Préférences d’exécution</h2>
             <label className="field">
               Dossier de travail
-              <input
+              <Input
                 value={settings.cwd}
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, cwd: e.target.value }))
@@ -775,7 +776,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 placeholder="Chemin absolu Windows ou Linux"
               />
             </label>
-            <button
+            <Button
               className="secondary"
               onClick={() =>
                 void invoke<string>("environment_path", {
@@ -787,10 +788,10 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               }
             >
               Convertir en chemin Linux
-            </button>
+            </Button>
             <label className="field">
               Terminal Windows préféré
-              <select
+              <Select
                 value={settings.terminal}
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, terminal: e.target.value }))
@@ -799,11 +800,11 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 {["system", "powershell", "cmd"].map((v) => (
                   <option key={v}>{v}</option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="field">
               Gestionnaire préféré
-              <select
+              <Select
                 value={settings.manager}
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, manager: e.target.value }))
@@ -821,11 +822,11 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 ].map((v) => (
                   <option key={v}>{v}</option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="field">
               Densité des cartes
-              <select
+              <Select
                 value={settings.density}
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, density: e.target.value }))
@@ -833,11 +834,11 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               >
                 <option value="normal">Normale</option>
                 <option value="compact">Compacte</option>
-              </select>
+              </Select>
             </label>
             <label className="field">
               Variables des terminaux (NOM=valeur, une par ligne)
-              <textarea
+              <Textarea
                 value={variables}
                 onChange={(e) => setVariables(e.target.value)}
                 placeholder="CTF_WORKSPACE=/home/user/ctf"
@@ -848,9 +849,9 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               variables non secrètes. Elles ne sont pas ajoutées aux commandes
               d’installation.
             </small>
-            <button className="primary" onClick={() => void saveSettings()}>
+            <Button className="primary" onClick={() => void saveSettings()}>
               Enregistrer avec cet environnement par défaut
-            </button>
+            </Button>
           </section>
         </>
       )}
@@ -906,7 +907,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 >
                   <label className="field">
                     Réponse au gestionnaire (mot de passe sudo ou confirmation)
-                    <input
+                    <Input
                       type="password"
                       autoComplete="off"
                       value={inputJob === job.id ? input : ""}
@@ -916,13 +917,13 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                       }}
                     />
                   </label>
-                  <button className="secondary">Envoyer</button>
+                  <Button className="secondary">Envoyer</Button>
                 </form>
               )}
               {job.status !== "running" &&
                 tools.some((t) => t.id === job.tool) &&
                 ["install", "uninstall"].includes(job.action) && (
-                  <button
+                  <Button
                     className="secondary"
                     onClick={() => {
                       setEnvironment(job.environment);
@@ -934,7 +935,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                     }}
                   >
                     Préparer une nouvelle tentative
-                  </button>
+                  </Button>
                 )}
             </section>
           ))}
@@ -945,13 +946,13 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
           <h2>Terminaux</h2>
           <div className="platforms">
             {terminalIds.map((id) => (
-              <button
+              <Button
                 className="secondary"
                 key={id}
                 onClick={() => setActiveTerminal(id)}
               >
                 Terminal {id}
-              </button>
+              </Button>
             ))}
           </div>
           {terminalIds.map((id) => (
@@ -1018,7 +1019,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
             </p>
             <pre className="tool-output">{detail.example}</pre>
             <div className="platforms">
-              <button
+              <Button
                 className="secondary"
                 onClick={() =>
                   void navigator.clipboard
@@ -1028,8 +1029,8 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 }
               >
                 Copier
-              </button>
-              <button
+              </Button>
+              <Button
                 className="secondary"
                 onClick={() =>
                   void invoke("toolbox_link", {
@@ -1040,8 +1041,8 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
               >
                 <ExternalLink size={14} />
                 Site officiel
-              </button>
-              <button
+              </Button>
+              <Button
                 className="secondary"
                 onClick={() =>
                   void invoke("toolbox_link", {
@@ -1051,15 +1052,15 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 }
               >
                 Documentation
-              </button>
+              </Button>
               {status(detail.id)?.installed && (
-                <button
+                <Button
                   className="primary"
                   disabled={busy}
                   onClick={() => void openTerminal(detail)}
                 >
                   Lancer dans cet environnement
-                </button>
+                </Button>
               )}
               {(current?.os === "linux"
                 ? detail.methods.some((m) =>
@@ -1069,28 +1070,28 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                     ["winget", "scoop", "choco"].includes(m),
                   )) && (
                 <>
-                  <button
+                  <Button
                     className="secondary"
                     disabled={busy}
                     onClick={() => void plan(detail, "install")}
                   >
                     <Download size={14} />
                     Préparer l’installation
-                  </button>
+                  </Button>
                   {status(detail.id)?.installed && (
-                    <button
+                    <Button
                       className="secondary"
                       disabled={busy}
                       onClick={() => void plan(detail, "uninstall")}
                     >
                       Désinstaller…
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
             </div>
             {detail.id === "wsl" && (
-              <button
+              <Button
                 className="secondary"
                 onClick={() => {
                   detailDialog.current?.close();
@@ -1098,7 +1099,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 }}
               >
                 Configurer WSL2 et Kali
-              </button>
+              </Button>
             )}
             {message && <p role="status">{message}</p>}
             <h3>Historique</h3>
@@ -1109,12 +1110,12 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                   {j.environment} · {j.action} · {j.status}
                 </p>
               ))}
-            <button
+            <Button
               className="secondary"
               onClick={() => detailDialog.current?.close()}
             >
               Fermer
-            </button>
+            </Button>
           </>
         )}
       </dialog>
@@ -1142,7 +1143,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
             {pending.action.startsWith("distro-delete:") && (
               <label className="field">
                 Recopier le nom exact de la distribution
-                <input
+                <Input
                   value={typedName}
                   onChange={(e) => setTypedName(e.target.value)}
                 />
@@ -1150,14 +1151,14 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
             )}
             {message && <p role="alert">{message}</p>}
             <div className="platforms">
-              <button
+              <Button
                 className="secondary"
                 disabled={busy}
                 onClick={() => confirm.current?.close()}
               >
                 Annuler
-              </button>
-              <button
+              </Button>
+              <Button
                 className="primary"
                 disabled={
                   busy ||
@@ -1167,7 +1168,7 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
                 onClick={() => void execute()}
               >
                 Confirmer et exécuter
-              </button>
+              </Button>
             </div>
           </>
         )}

@@ -20,7 +20,13 @@ fn element(parent: &Element, tag: &str, class: &str, text: &str) -> Result<Eleme
         .owner_document()
         .ok_or("documentUnavailable")?
         .create_element(tag)?;
-    node.set_class_name(class);
+    let shared = match tag {
+        "button" => "ui-button",
+        "input" => "ui-input",
+        "textarea" => "ui-textarea",
+        _ => "",
+    };
+    node.set_class_name(&format!("{shared} {class}"));
     node.set_text_content(Some(text));
     parent.append_child(&node)?;
     Ok(node)

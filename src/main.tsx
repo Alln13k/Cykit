@@ -1,3 +1,4 @@
+import { Button, Input } from "./ui.tsx";
 import "@fontsource-variable/bricolage-grotesque";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
@@ -176,15 +177,15 @@ function PageSearch({ labels, onNavigate }: { labels: Copy; onNavigate: () => vo
 
   return (
     <>
-      <button className="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K" onClick={open}>
+      <Button className="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K" onClick={open}>
         <Search size={15} aria-hidden="true" />
         <span>{labels.search}</span><kbd aria-hidden="true">Ctrl</kbd><kbd aria-hidden="true">K</kbd>
-      </button>
+      </Button>
       <dialog ref={dialog} className="page-search pane" aria-label={labels.searchPage} onClose={() => setQuery("")}>
         <div className="search-input">
           <Search size={17} aria-hidden="true" />
-          <input ref={input} value={query} onChange={(event) => setQuery(event.target.value)} aria-label={labels.pageName} placeholder={labels.searchPage} />
-          <button type="button" onClick={() => dialog.current?.close()}>{labels.close}</button>
+          <Input ref={input} value={query} onChange={(event) => setQuery(event.target.value)} aria-label={labels.pageName} placeholder={labels.searchPage} />
+          <Button type="button" onClick={() => dialog.current?.close()}>{labels.close}</Button>
         </div>
         <ul>
           {results.map((route) => {
@@ -222,7 +223,7 @@ function About({ labels, version }: { labels: Copy; version?: string }) {
       <section className="about pane" aria-labelledby="about-heading">
         <div className="about-heading">
           <div><h2 id="about-heading">Cykit</h2><p>{labels.about}</p></div>
-          <button type="button" className="secondary" onClick={() => void openGithub()}><ExternalLink size={16} aria-hidden="true" />GitHub</button>
+          <Button type="button" className="secondary" onClick={() => void openGithub()}><ExternalLink size={16} aria-hidden="true" />GitHub</Button>
         </div>
         {openError && <p role="alert" className="inline-error">{labels.platformError}</p>}
         <dl><div><dt>{labels.version}</dt><dd>{version === "" ? labels.versionError : version ?? labels.loading}</dd></div><div><dt>{labels.license}</dt><dd>MIT</dd></div></dl>

@@ -1,3 +1,4 @@
+import { Button, Input, Select } from "./ui.tsx";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RootMeSettings } from "./Notebook.tsx";
 import { ThemeSettings } from "./ThemeSettings.tsx";
@@ -84,17 +85,17 @@ export function PreferencesPage({ initial, labels, mode, onPreview, onAppearance
       <form className="settings" onSubmit={event => void save(event)}>
         <fieldset className="settings-section about pane" disabled={saving}>
           <legend className="visually-hidden">{t("Général", "General")}</legend><h2>{t("Général", "General")}</h2>
-          <label className="setting-row"><span>{labels.language}</span><select value={draft.locale} onChange={event => edit({ locale: event.currentTarget.value as Locale })}><option value="fr">{labels.french}</option><option value="en">{labels.english}</option></select></label>
-          <label className="setting-row"><span>{labels.goal} ({labels.minutes})</span><input type="number" min="15" max="10080" required value={draft.weeklyGoalMinutes || ""} onChange={event => edit({ weeklyGoalMinutes: Number(event.target.value) })} /></label>
-          <label className="setting-row"><span>{labels.notifications}</span><input type="checkbox" className="switch" checked={draft.notifications} onChange={event => edit({ notifications: event.target.checked })} /></label>
-          <label className="setting-row"><span>{labels.browser}</span><input type="checkbox" className="switch" checked={draft.browser} onChange={event => edit({ browser: event.target.checked })} /></label>
+          <label className="setting-row"><span>{labels.language}</span><Select value={draft.locale} onChange={event => edit({ locale: event.currentTarget.value as Locale })}><option value="fr">{labels.french}</option><option value="en">{labels.english}</option></Select></label>
+          <label className="setting-row"><span>{labels.goal} ({labels.minutes})</span><Input type="number" min="15" max="10080" required value={draft.weeklyGoalMinutes || ""} onChange={event => edit({ weeklyGoalMinutes: Number(event.target.value) })} /></label>
+          <label className="setting-row"><span>{labels.notifications}</span><Input type="checkbox" className="switch" checked={draft.notifications} onChange={event => edit({ notifications: event.target.checked })} /></label>
+          <label className="setting-row"><span>{labels.browser}</span><Input type="checkbox" className="switch" checked={draft.browser} onChange={event => edit({ browser: event.target.checked })} /></label>
         </fieldset>
         <fieldset className="settings-section about pane" disabled={saving}>
           <legend className="visually-hidden">{t("Sauvegardes et mises à jour", "Backups and updates")}</legend><h2>{t("Sauvegardes et mises à jour", "Backups and updates")}</h2>
-          <label className="setting-row"><span>{t("Nombre de sauvegardes conservées", "Backups to keep")}</span><input type="number" min="1" max="90" required value={draft.backupKeep || ""} onChange={event => edit({ backupKeep: Number(event.target.value) })} /></label>
-          <label className="setting-row"><span>{t("Vérifier automatiquement au démarrage", "Check for updates at startup")}</span><input type="checkbox" className="switch" checked={draft.checkUpdates} onChange={event => edit({ checkUpdates: event.target.checked })} /></label>
+          <label className="setting-row"><span>{t("Nombre de sauvegardes conservées", "Backups to keep")}</span><Input type="number" min="1" max="90" required value={draft.backupKeep || ""} onChange={event => edit({ backupKeep: Number(event.target.value) })} /></label>
+          <label className="setting-row"><span>{t("Vérifier automatiquement au démarrage", "Check for updates at startup")}</span><Input type="checkbox" className="switch" checked={draft.checkUpdates} onChange={event => edit({ checkUpdates: event.target.checked })} /></label>
         </fieldset>
-        <div className="settings-submit"><button type="submit" className="primary" disabled={saving}>{saving ? labels.saving : labels.save}</button>{message && <span role={message === "error" ? "alert" : "status"}>{message === "saved" ? labels.saved : labels.saveError}</span>}</div>
+        <div className="settings-submit"><Button type="submit" className="primary" disabled={saving}>{saving ? labels.saving : labels.save}</Button>{message && <span role={message === "error" ? "alert" : "status"}>{message === "saved" ? labels.saved : labels.saveError}</span>}</div>
       </form>
       <Backups english={english} />
       <GroqSettings />

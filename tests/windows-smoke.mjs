@@ -267,6 +267,43 @@ try {
     console.log(`Toolbox ${catalog.length} outils, filtres, favoris, version réelle, terminal PTY, protections IPC et pages WSL/installations vérifiés`);
   }
   const fullscreen = ".traffic-fullscreen";
+  if (process.argv.includes('--ui')) {
+    await click("nav a[href='#reglages']");
+    await click('[data-theme-card=cerise]');
+    await evaluate("Array.from(document.querySelectorAll('.segmented button')).find(e => e.textContent === 'Sombre' || e.textContent === 'Dark').click()");
+    for (const route of ['accueil', 'espaces', 'outils', 'environnements', 'installations', 'assistant', 'reglages', 'a-propos']) {
+      await click(`nav a[href='#${route}']`);
+      await delay(350);
+      if (route === 'outils') await eventually(async () => await evaluate("document.querySelectorAll('.tool-card').length > 0"), 60000);
+      if (route === 'assistant') await eventually(async () => await evaluate("document.querySelector('.assistant-context select')?.options.length > 0"), 60000);
+      assert.equal(await evaluate(`Array.from(document.querySelectorAll('button,input,textarea')).filter(e => e.getClientRects().length && !e.closest('[hidden]') && !e.className.includes('ui-') && !e.closest('.xterm')).length`), 0, `Shared controls on ${route}`);
+      await writeFile(join(profile, `${route}.png`), Buffer.from((await send('Page.captureScreenshot', {format:'png'})).data, 'base64'));
+      if (process.env.Cykit_THEME_IMAGE) await writeFile(`${process.env.Cykit_THEME_IMAGE}-${route}.png`, Buffer.from((await send('Page.captureScreenshot', {format:'png'})).data, 'base64'));
+      const count = await evaluate("document.querySelectorAll('main dialog').length");
+      for (let i=0; i<count; i++) {
+        await evaluate(`document.querySelectorAll('main dialog')[${i}].showModal()`);
+        await delay(80);
+        if (process.env.Cykit_THEME_IMAGE) await writeFile(`${process.env.Cykit_THEME_IMAGE}-${route}-dialog-${i}.png`, Buffer.from((await send('Page.captureScreenshot', {format:'png'})).data, 'base64'));
+        await evaluate(`document.querySelectorAll('main dialog')[${i}].close()`);
+      }
+    }
+    await click("nav a[href='#assistant']");
+    await click('.assistant-context .ui-select-trigger');
+    assert.ok(await evaluate("Boolean(document.querySelector('[role=listbox]'))"));
+    await send('Input.dispatchKeyEvent', {type:'keyDown', key:'End', code:'End', windowsVirtualKeyCode:35});
+    await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Enter', code:'Enter', windowsVirtualKeyCode:13});
+    assert.equal(await evaluate("Boolean(document.querySelector('[role=listbox]'))"), false);
+    assert.ok(await evaluate("(() => {const s=document.querySelector('.assistant-context select'); return s.value === s.options[s.options.length-1].value;})()"), 'Select preserves the controlled React change handler');
+    await click('.assistant-suggestions button');
+    assert.ok(await evaluate("document.querySelector('#assistant-message').value.length > 0"));
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('#assistant-message')).backgroundColor"), 'rgba(0, 0, 0, 0)');
+    await send('Emulation.setDeviceMetricsOverride', {width:800,height:700,deviceScaleFactor:1,mobile:false});
+    await delay(150);
+    assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"), 'No horizontal page overflow at 800px');
+    if (process.env.Cykit_THEME_IMAGE) await writeFile(`${process.env.Cykit_THEME_IMAGE}-assistant-compact.png`, Buffer.from((await send('Page.captureScreenshot', {format:'png'})).data, 'base64'));
+    await send('Emulation.clearDeviceMetricsOverride');
+    console.log('UI : huit pages, composants partagés, sélecteur clavier et composer vérifiés');
+  }
   if (process.argv.includes("--assistant")) {
     await click("nav a[href='#assistant']");
     await expectHeading("Assistant", "Assistant");

@@ -1,3 +1,4 @@
+import { Button } from "./ui.tsx";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -65,11 +66,11 @@ export function WindowControls({ labels }: { labels: Copy }) {
   return (
     <div className="titlebar" data-tauri-drag-region>
       <div className="traffic" role="group" aria-label={labels.window}>
-        <button type="button" className="traffic-close" aria-label={labels.closeWindow} onClick={() => void run("close")}><X aria-hidden="true" /></button>
-        <button type="button" className="traffic-minimize" aria-label={labels.minimize} onClick={() => void run("minimize")}><Minus aria-hidden="true" /></button>
-        <button type="button" className="traffic-fullscreen" aria-pressed={fullscreen} aria-label={labels.fullscreen} onClick={() => void run("fullscreen")}>
+        <Button type="button" className="traffic-close" aria-label={labels.closeWindow} onClick={() => void run("close")}><X aria-hidden="true" /></Button>
+        <Button type="button" className="traffic-minimize" aria-label={labels.minimize} onClick={() => void run("minimize")}><Minus aria-hidden="true" /></Button>
+        <Button type="button" className="traffic-fullscreen" aria-pressed={fullscreen} aria-label={labels.fullscreen} onClick={() => void run("fullscreen")}>
           {fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-        </button>
+        </Button>
       </div>
       {error && <span role="alert" className="window-error">{labels.windowError}</span>}
       {installationActive && <span role="status" className="window-error">{labels.nav.accueil === "Home" ? "Finish the tool installation before closing Cykit." : "Termine l’installation de l’outil avant de fermer Cykit."}</span>}
@@ -77,8 +78,8 @@ export function WindowControls({ labels }: { labels: Copy }) {
         <p>{labels.terminalExit}</p>
         {error && <p role="alert" className="inline-error">{labels.windowError}</p>}
         <div className="platforms">
-          <button type="button" className="secondary" disabled={closing} onClick={() => dialog.current?.close()}>{labels.terminalCancel}</button>
-          <button type="button" className="primary" disabled={closing} onClick={() => void closeTerminals()}>{labels.closeWindow}</button>
+          <Button type="button" className="secondary" disabled={closing} onClick={() => dialog.current?.close()}>{labels.terminalCancel}</Button>
+          <Button type="button" className="primary" disabled={closing} onClick={() => void closeTerminals()}>{labels.closeWindow}</Button>
         </div>
       </dialog>
     </div>

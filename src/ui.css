@@ -1,0 +1,39 @@
+:root { --control-fill: color-mix(in srgb, var(--glass-solid) 90%, var(--canvas)); --control-ring: color-mix(in srgb, var(--accent-text) 28%, transparent); --control-radius: 8px; }
+button, input, textarea, select { font: inherit; color: inherit; }
+.ui-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: var(--control-radius); background: var(--control-fill); color: var(--ink); cursor: pointer; box-shadow: inset 0 1px 0 var(--glass-highlight); }
+.ui-button:hover { background: var(--active); }
+.ui-button:active { background: var(--selected); }
+.ui-button:disabled, .ui-select-trigger:disabled { opacity: .5; cursor: not-allowed; }
+.ui-input:not([type=checkbox]):not([type=range]):not([type=color]), .ui-textarea, .ui-select-trigger { min-width: 0; max-width: 100%; min-height: 36px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: var(--control-radius); background: var(--control-fill); color: var(--ink); font: inherit; }
+.ui-textarea { resize: vertical; line-height: 1.55; }
+.ui-input::placeholder, .ui-textarea::placeholder { color: var(--ink-2); opacity: .8; }
+.ui-input:focus-visible, .ui-textarea:focus-visible, .ui-select-trigger:focus-visible, .field .ui-input:focus, .field .ui-textarea:focus { outline: 2px solid var(--control-ring); outline-offset: 2px; border-color: var(--accent-text); box-shadow: none; }
+.ui-input:disabled, .ui-textarea:disabled { opacity: .6; cursor: not-allowed; }
+.ui-select { display: inline-grid; position: relative; min-width: 0; max-width: 100%; vertical-align: middle; }
+.field > .ui-select { width: 100%; }
+.ui-select-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.field .ui-select-native, .setting-row .ui-select-native, .theme-editor .ui-select-native { min-width: 0; min-height: 0; padding: 0; border: 0; width: 1px; height: 1px; }
+.theme-card.ui-button { display: grid; width: 100%; justify-content: stretch; justify-items: stretch; padding: 0; border: 0; background: none; box-shadow: none; }
+.theme-card__preview { width: 100%; }
+.inline-error:empty { display: none; }
+.page > .about + .about { margin-top: 16px; }
+.ui-button.primary, a.primary { box-shadow: inset 0 1px 0 var(--glass-highlight); }
+.ui-button.traffic-close, .ui-button.traffic-minimize, .ui-button.traffic-fullscreen { min-height: 0; box-shadow: none; }
+.ui-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; cursor: pointer; }
+.ui-select-trigger > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-select-trigger svg { flex: none; }
+.ui-select-menu { position: fixed; z-index: 10000; overflow: auto; padding: 5px; background: var(--glass-solid); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 2px 8px #0003; outline: none; }
+.ui-select-menu [role=option] { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 4px; cursor: pointer; overflow-wrap: anywhere; }
+.ui-select-menu [data-highlighted=true] { background: var(--hover); }
+.ui-select-menu [aria-selected=true] { background: var(--selected); }
+.ui-select-menu [aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.ui-input[type=checkbox]:not(.switch) { appearance: none; width: 17px; height: 17px; min-width: 17px; padding: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--control-fill); vertical-align: middle; cursor: pointer; }
+.ui-input[type=checkbox]:checked:not(.switch) { background: var(--accent); border-color: var(--accent-text); box-shadow: inset 0 0 0 3px var(--control-fill); }
+progress { appearance: none; border: 0; border-radius: 4px; background: var(--hover); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--hover); border-radius: 4px; }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+dialog { color: var(--ink); border: 1px solid var(--line-strong); }
+dialog::backdrop { background: #08060899; }
+dialog .platforms { justify-content: flex-end; }
+.inline-error { padding: 10px 12px; border-left: 3px solid var(--danger); background: var(--danger-soft); color: var(--ink); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .ui-button, .ui-input, .ui-textarea, .ui-select-trigger { transition: background-color 140ms ease, border-color 140ms ease; } }

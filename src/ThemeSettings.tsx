@@ -1,3 +1,4 @@
+import { Button, Input, Select } from "./ui.tsx";
 import { Check, RotateCcw } from "lucide-react";
 import { DEFAULT_CUSTOM, PRESETS, mix, toRgba, type Palette, type ThemeId, type Mode, type CustomTheme, type TextSize } from "./themes.ts";
 import type { Appearance } from "./preferences.ts";
@@ -17,10 +18,10 @@ export function ThemeSettings({ value, mode, english, onChange }: { value: Appea
     {value.appTheme === "custom" && <div className="theme-editor">
       <div className="theme-editor__head"><h3>{t("Mon thème", "My theme")}</h3><div className="theme-editor__actions">
         <label htmlFor="theme-base" className="faint">{t("Partir de", "Start from")}</label>
-        <select id="theme-base" value="" onChange={event => { const p = PRESETS.find(p => p.id === event.target.value); if (p) edit({ primary: p.light.primary, secondary: p.light.secondary, tint: p.light.secondary }); }}>
+        <Select id="theme-base" value="" onChange={event => { const p = PRESETS.find(p => p.id === event.target.value); if (p) edit({ primary: p.light.primary, secondary: p.light.secondary, tint: p.light.secondary }); }}>
           <option value="" disabled>{t("Choisir un thème…", "Choose a theme…")}</option>{PRESETS.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <button type="button" className="secondary" onClick={() => edit(DEFAULT_CUSTOM)}><RotateCcw size={14} />{t("Réinitialiser", "Reset")}</button>
+        </Select>
+        <Button type="button" className="secondary" onClick={() => edit(DEFAULT_CUSTOM)}><RotateCcw size={14} />{t("Réinitialiser", "Reset")}</Button>
       </div></div>
       <div className="theme-editor__grid">
         <ColorField label={t("Principale", "Primary")} hint={t("Boutons, session en cours", "Buttons, active session")} value={custom.primary} onChange={primary => edit({ primary })} />
@@ -29,11 +30,11 @@ export function ThemeSettings({ value, mode, english, onChange }: { value: Appea
       </div>
       <RangeField label={t("Verre", "Glass")} left={t("Transparent", "Clear")} right={t("Opaque", "Opaque")} value={custom.glass} onChange={glass => edit({ glass })} />
       <RangeField label={t("Arrondis", "Corners")} left={t("Droits", "Square")} right={t("Très ronds", "Rounded")} value={custom.radius} onChange={radius => edit({ radius })} />
-      <div className="setting-row"><span>{t("Taille du texte", "Text size")}</span><div className="segmented" role="group" aria-label={t("Taille du texte", "Text size")}>{(["compact", "normal", "large"] as TextSize[]).map((textSize, i) => <button key={textSize} type="button" aria-pressed={custom.textSize === textSize} className={custom.textSize === textSize ? "on" : ""} onClick={() => edit({ textSize })}>{[t("Compacte", "Compact"),t("Normale", "Normal"),t("Large", "Large")][i]}</button>)}</div></div>
+      <div className="setting-row"><span>{t("Taille du texte", "Text size")}</span><div className="segmented" role="group" aria-label={t("Taille du texte", "Text size")}>{(["compact", "normal", "large"] as TextSize[]).map((textSize, i) => <Button key={textSize} type="button" aria-pressed={custom.textSize === textSize} className={custom.textSize === textSize ? "on" : ""} onClick={() => edit({ textSize })}>{[t("Compacte", "Compact"),t("Normale", "Normal"),t("Large", "Large")][i]}</Button>)}</div></div>
     </div>}
-    <div className="setting-row"><span>{t("Mode", "Mode")}</span><div className="segmented" role="group" aria-label={t("Mode clair ou sombre", "Light or dark mode")}>{(["system", "light", "dark"] as const).map((theme, i) => <button type="button" key={theme} aria-pressed={value.theme === theme} className={value.theme === theme ? "on" : ""} onClick={() => patch({ theme })}>{[t("Système", "System"),t("Clair", "Light"),t("Sombre", "Dark")][i]}</button>)}</div></div>
-    <label className="setting-row"><span>{t("Réduire la transparence", "Reduce transparency")}<small className="faint">{t("Surfaces opaques, utile pour plus de contraste.", "Opaque surfaces for greater contrast.")}</small></span><input type="checkbox" className="switch" checked={value.reduceTransparency} onChange={event => patch({ reduceTransparency: event.target.checked })} /></label>
-    <div className="setting-row"><span>{t("Boutons de la fenêtre", "Window controls")}<small className="faint">{t("Pastilles façon macOS ou barre de titre Windows classique.", "macOS traffic lights or a native Windows title bar.")}</small></span><div className="segmented" role="group" aria-label={t("Boutons de la fenêtre", "Window controls")}>{(["mac", "windows"] as const).map(windowControls => <button key={windowControls} type="button" aria-pressed={value.windowControls === windowControls} className={value.windowControls === windowControls ? "on" : ""} onClick={() => patch({ windowControls })}>{windowControls === "mac" ? "macOS" : "Windows"}</button>)}</div></div>
+    <div className="setting-row"><span>{t("Mode", "Mode")}</span><div className="segmented" role="group" aria-label={t("Mode clair ou sombre", "Light or dark mode")}>{(["system", "light", "dark"] as const).map((theme, i) => <Button type="button" key={theme} aria-pressed={value.theme === theme} className={value.theme === theme ? "on" : ""} onClick={() => patch({ theme })}>{[t("Système", "System"),t("Clair", "Light"),t("Sombre", "Dark")][i]}</Button>)}</div></div>
+    <label className="setting-row"><span>{t("Réduire la transparence", "Reduce transparency")}<small className="faint">{t("Surfaces opaques, utile pour plus de contraste.", "Opaque surfaces for greater contrast.")}</small></span><Input type="checkbox" className="switch" checked={value.reduceTransparency} onChange={event => patch({ reduceTransparency: event.target.checked })} /></label>
+    <div className="setting-row"><span>{t("Boutons de la fenêtre", "Window controls")}<small className="faint">{t("Pastilles façon macOS ou barre de titre Windows classique.", "macOS traffic lights or a native Windows title bar.")}</small></span><div className="segmented" role="group" aria-label={t("Boutons de la fenêtre", "Window controls")}>{(["mac", "windows"] as const).map(windowControls => <Button key={windowControls} type="button" aria-pressed={value.windowControls === windowControls} className={value.windowControls === windowControls ? "on" : ""} onClick={() => patch({ windowControls })}>{windowControls === "mac" ? "macOS" : "Windows"}</Button>)}</div></div>
   </section>;
 }
 function previewBackground(p: Palette, dark: boolean) {
@@ -60,7 +61,7 @@ function ThemeCard({
   onSelect: (id: ThemeId) => void;
 }) {
   return (
-    <button
+    <Button
       type="button"
       data-theme-card={id}
       className={`theme-card ${selected ? "theme-card--on" : ""}`}
@@ -103,7 +104,7 @@ function ThemeCard({
         )}
       </span>
       <span className="theme-card__name">{name}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -122,7 +123,7 @@ function ColorField({
   return (
     <label className="color-field" title={hint}>
       <span className="color-field__swatch" style={{ background: value }}>
-        <input
+        <Input
           type="color"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -154,7 +155,7 @@ function RangeField({
       <span>{label}</span>
       <span className="range-field__track">
         <small className="faint">{left}</small>
-        <input
+        <Input
           type="range"
           min={0}
           max={100}
