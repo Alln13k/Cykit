@@ -1,4 +1,10 @@
-Cykit 0.10.0 ajoute la Toolbox, la gestion WSL / Kali Linux et le suivi des installations.
+Cykit 0.10.1 améliore la Toolbox avec les logos locaux des outils et une mise en page responsive qui évite les chevauchements.
+
+- 75 fiches affichent désormais une identité visuelle locale, sans requête réseau à l’ouverture.
+- Les outils sans logo autonome reprennent explicitement la marque de leur projet parent (par exemple TShark/Wireshark ou Ncat/Nmap).
+- Les cartes, titres, filtres et boutons s’adaptent aux petites fenêtres et aux textes longs.
+
+Cykit 0.10.0 ajoutait la Toolbox, la gestion WSL / Kali Linux et le suivi des installations.
 
 - 75 fiches : recherche, filtres, favoris, sources, exemples copiables, détection et lancement par environnement.
 - Plans d’installation confirmés : WinGet, APT/DPKG, pipx, Cargo, Git + pipx, Chocolatey et Scoop pour les paquets référencés.
@@ -14,4 +20,4 @@ Validation : 32 tests Rust réussis, 2 tests réseau ignorés, 7 tests TypeScrip
 
 Limites : les installations privilégiées WSL/Kali sur une machine vierge et les installations des 75 paquets n’ont pas été exécutées pendant cette validation. Les paquets doivent être présents dans les sources du gestionnaire; aucun succès n’est affiché sans détection finale. Une seule installation à la fois, sans interruption forcée pendant la configuration des paquets. Les outils graphiques Linux demandent WSLg ou une session graphique. Les nouvelles pages sont en français. Voir [le fonctionnement et les limites](https://github.com/Alln13k/Cykit/blob/main/docs/toolkit.md).
 
-Installateur Windows x64 : `Cykit_0.10.0_x64-setup.exe`. La mise à jour est proposée directement dans Cykit, sans jeton GitHub, avec vérification cryptographique du paquet. L’installateur ne possède pas de certificat Authenticode.
+Installateur Windows x64 : `Cykit_0.10.1_x64-setup.exe`. La mise à jour est proposée directement dans Cykit, sans jeton GitHub, avec vérification cryptographique du paquet. L’installateur ne possède pas de certificat Authenticode.
