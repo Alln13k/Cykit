@@ -109,7 +109,7 @@ mod native {
     }
 }
 
-#[cfg(all(windows, test))]
+#[cfg(windows)]
 pub use native::read;
 #[cfg(windows)]
 pub use native::{delete, read_or_migrate, write};

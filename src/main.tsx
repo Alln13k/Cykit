@@ -16,8 +16,9 @@ import { WindowControls } from "./WindowControls.tsx";
 import "./style.css";
 import "./theme-settings.css";
 import { Updates } from "./Updates.tsx";
+import { Assistant } from "./Assistant.tsx";
 
-const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: Wrench, environnements: Server, installations: Package, "a-propos": Info, reglages: Settings };
+const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: Wrench, environnements: Server, installations: Package, assistant: Wrench, "a-propos": Info, reglages: Settings };
 
 function App() {
   const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash));
@@ -119,7 +120,7 @@ function App() {
         </a>
         <PageSearch labels={labels} onNavigate={() => content.current?.focus()} />
         <nav className="navigation" aria-label={labels.navigation}>
-          {(["accueil", "espaces", "outils", "environnements", "installations"] as const).map(renderLink)}
+          {(["accueil", "espaces", "outils", "environnements", "installations", "assistant"] as const).map(renderLink)}
           <div className="sidebar-footer">{(["reglages", "a-propos"] as const).map(renderLink)}</div>
         </nav>
       </aside>
@@ -132,6 +133,7 @@ function App() {
           {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
           <div hidden={route !== "espaces"}><Sessions labels={labels} notifications={preferences?.notifications ?? true} /></div>
           <ToolkitHub page={route} labels={labels} />
+          <div hidden={route !== "assistant"}><Assistant active={route === "assistant"} /></div>
           {route === "a-propos" && <About labels={labels} version={version} />}
           {route === "reglages" && (preferences
             ? <PreferencesPage initial={preferences} labels={labels} mode={mode} onPreview={setPreview} onAppearanceSave={saveAppearance} onSave={save} />

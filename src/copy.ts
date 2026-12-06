@@ -1,5 +1,5 @@
 const fr = {
-  nav: { accueil: "Accueil", espaces: "Capture the Flag", outils: "Toolbox", environnements: "WSL / Linux", installations: "Installations", "a-propos": "À propos", reglages: "Réglages" },
+  nav: { accueil: "Accueil", espaces: "Capture the Flag", outils: "Toolbox", environnements: "WSL / Linux", installations: "Installations", assistant: "Assistant", "a-propos": "À propos", reglages: "Réglages" },
   brand: "Cykit, accueil", navigation: "Navigation principale",
   search: "Rechercher", searchPage: "Rechercher une page", pageName: "Nom de la page",
   close: "Fermer", noPages: "Aucune page trouvée.",
@@ -39,7 +39,7 @@ const fr = {
 export const copy = {
   fr,
   en: {
-    nav: { accueil: "Home", espaces: "Capture the Flag", outils: "Toolbox", environnements: "WSL / Linux", installations: "Installations", "a-propos": "About", reglages: "Settings" },
+    nav: { accueil: "Home", espaces: "Capture the Flag", outils: "Toolbox", environnements: "WSL / Linux", installations: "Installations", assistant: "Assistant", "a-propos": "About", reglages: "Settings" },
     brand: "Cykit, home", navigation: "Main navigation",
     search: "Search", searchPage: "Search pages", pageName: "Page name",
     close: "Close", noPages: "No pages found.",

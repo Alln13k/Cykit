@@ -1,0 +1,161 @@
+.assistant {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.assistant-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.assistant-history {
+  display: grid;
+  gap: 12px;
+  max-height: 72vh;
+  overflow: auto;
+  padding: 16px;
+}
+.assistant-thread {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.assistant-thread > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.assistant-conversation {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.assistant-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.assistant-context label {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.assistant-context select,
+.assistant-settings input {
+  max-width: 100%;
+  width: 100%;
+}
+.assistant-messages {
+  overflow: auto;
+  max-height: 52vh;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.assistant-message {
+  padding: 16px;
+  background: var(--glass-thin);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.assistant-message.is-user {
+  margin-left: 32px;
+  border-color: var(--accent);
+}
+.assistant-message p {
+  white-space: normal;
+}
+.assistant-message pre,
+.assistant-action pre {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre;
+  font-family: var(--font-mono);
+}
+.assistant-message table {
+  display: block;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.assistant-message td,
+.assistant-message th {
+  padding: 6px;
+  border: 1px solid var(--line);
+}
+.assistant-code {
+  padding: 12px;
+  margin-block: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+.assistant-code > button {
+  margin-bottom: 8px;
+}
+.assistant-suggestions,
+.assistant-toolcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+}
+.assistant-toolcards > div,
+.assistant-action {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.assistant-toolcards img {
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 8px;
+  background: white;
+  border-radius: 5px;
+}
+.assistant-compose {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.assistant-compose textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 90px;
+  resize: vertical;
+}
+.assistant-settings .platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hljs-keyword,
+.hljs-built_in {
+  color: var(--accent-text);
+}
+.hljs-string {
+  color: var(--ink-2);
+}
+.hljs-comment {
+  color: var(--muted);
+  font-style: italic;
+}
+@media (max-width: 1000px) {
+  .assistant-layout {
+    grid-template-columns: 1fr;
+  }
+  .assistant-history {
+    max-height: 180px;
+  }
+  .assistant-compose {
+    flex-wrap: wrap;
+  }
+  .assistant-compose textarea {
+    flex-basis: 100%;
+  }
+}

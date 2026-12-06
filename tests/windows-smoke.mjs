@@ -267,6 +267,18 @@ try {
     console.log(`Toolbox ${catalog.length} outils, filtres, favoris, version réelle, terminal PTY, protections IPC et pages WSL/installations vérifiés`);
   }
   const fullscreen = ".traffic-fullscreen";
+  if (process.argv.includes("--assistant")) {
+    await click("nav a[href='#assistant']");
+    await expectHeading("Assistant", "Assistant");
+    assert.ok(Array.isArray(await evaluate("window.__TAURI_INTERNALS__.invoke('assistant_history',{id:null,delete:false})")));
+    assert.equal(await evaluate("window.__TAURI_INTERNALS__.invoke('assistant_send',{id:null,text:'',environment:'local',session:null}).then(()=>false,()=>true)"),true);
+    assert.equal(await evaluate("window.__TAURI_INTERNALS__.invoke('assistant_confirm',{actionId:-1,confirmed:true}).then(()=>false,()=>true)"),true);
+    assert.equal(await evaluate("document.querySelectorAll('.assistant-suggestions button').length"),6);
+    await click("nav a[href='#reglages']");
+    await eventually(async()=>await evaluate("Boolean(document.querySelector('.assistant-settings input[type=password]'))"));
+    assert.equal(await evaluate("window.__TAURI_INTERNALS__.invoke('assistant_key',{key:'invalid',delete:false}).then(()=>false,()=>true)"),true);
+    console.log("Assistant : navigation, suggestions, stockage, validation des messages/actions et réglages masqués vérifiés sans appel Groq ni modification de clé");
+  }
   await click(fullscreen);
   await eventually(async () => (await evaluate("document.querySelector('.traffic-fullscreen').getAttribute('aria-pressed')")) === "true");
   await click(fullscreen);

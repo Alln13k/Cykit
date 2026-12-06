@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod appearance;
+mod assistant;
 mod backups;
 mod catalog;
 mod environments;
@@ -30,6 +31,7 @@ fn main() {
         .manage(install::InstallState::default())
         .manage(rootme::RootMeState::default())
         .manage(jobs::Jobs::default())
+        .manage(assistant::AssistantState::default())
         .setup(|app| {
             backups::apply_pending(app.handle()).map_err(std::io::Error::other)?;
             jobs::recover(app.handle()).map_err(std::io::Error::other)?;
@@ -50,6 +52,11 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            assistant::assistant_key,
+            assistant::assistant_test,
+            assistant::assistant_history,
+            assistant::assistant_send,
+            assistant::assistant_confirm,
             environments::environment_inventory,
             environments::environment_info,
             environments::environment_files,

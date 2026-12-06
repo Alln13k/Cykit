@@ -1,5 +1,10 @@
 # Cykit
 
+L’[assistant Groq intégré](docs/assistant.md) est disponible dans les sources :
+conversations locales, réponses progressives, accès contrôlé à la Toolbox et aux
+environnements, notes CTF partagées au choix et actions soumises à confirmation.
+Configurer sa clé personnelle dans Réglages → Assistant · Groq.
+
 La version 0.10.0 ajoute une [Toolbox de 75 outils, le gestionnaire WSL / Kali et le suivi des installations](docs/toolkit.md), avec détection par environnement, terminaux Linux réels et historique SQLite. Les méthodes disponibles sont vérifiées avant confirmation.
 
 Depuis la version 0.9.0, les réglages proposent les [thèmes et options d’apparence de Worket](docs/worket-themes.md) : huit palettes, clair/sombre/système, thème personnalisé, transparence, arrondis, texte et contrôles de fenêtre. Les sauvegardes locales de la base se gèrent dans Réglages.

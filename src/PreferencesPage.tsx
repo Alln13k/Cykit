@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RootMeSettings } from "./Notebook.tsx";
 import { ThemeSettings } from "./ThemeSettings.tsx";
 import { Backups } from "./Backups.tsx";
+import { GroqSettings } from "./Assistant.tsx";
 import type { Copy } from "./copy.ts";
 import type { Appearance, Locale, Preferences } from "./preferences.ts";
 import type { Mode } from "./themes.ts";
@@ -96,6 +97,7 @@ export function PreferencesPage({ initial, labels, mode, onPreview, onAppearance
         <div className="settings-submit"><button type="submit" className="primary" disabled={saving}>{saving ? labels.saving : labels.save}</button>{message && <span role={message === "error" ? "alert" : "status"}>{message === "saved" ? labels.saved : labels.saveError}</span>}</div>
       </form>
       <Backups english={english} />
+      <GroqSettings />
       <RootMeSettings english={english} />
     </div>
   </>;

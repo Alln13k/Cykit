@@ -141,6 +141,15 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
   const selectedEnvironment = useRef(environment);
   selectedEnvironment.current = environment;
   const alive = useRef(true);
+  useEffect(() => {
+    const accept = (event: Event) => {
+      const { id, environment } = (event as CustomEvent<{id:number;environment:string}>).detail;
+      setTerminalIds(ids => [...ids, id]); setActiveTerminal(id);
+      setTerminalKinds(k => ({...k,[id]:environment}));
+    };
+    window.addEventListener("cykit-assistant-terminal", accept);
+    return () => window.removeEventListener("cykit-assistant-terminal", accept);
+  }, []);
   const visible = ["outils", "environnements", "installations"].includes(page);
   const current = inventory?.environments.find((e) => e.id === environment);
   const status = (id: string) => detections.find((d) => d.id === id);

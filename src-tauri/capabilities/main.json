@@ -5,6 +5,11 @@
     "main"
   ],
   "permissions": [
+    "allow-assistant-key",
+    "allow-assistant-test",
+    "allow-assistant-history",
+    "allow-assistant-send",
+    "allow-assistant-confirm",
     "core:window:allow-set-decorations",
     "allow-appearance-save",
     "allow-backup-list",
