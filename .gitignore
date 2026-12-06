@@ -31,3 +31,4 @@ graphify-out/
 .agentsroom/handoff-context-*.txt
 
 .agentsroom/
+.claude/
