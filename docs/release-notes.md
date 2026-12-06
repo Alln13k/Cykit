@@ -1,3 +1,16 @@
+Cykit 0.12.0 harmonise l’interface desktop et améliore le composer de l’Assistant.
+
+- Composants partagés pour les boutons, champs, zones de texte et sélecteurs sur toutes les pages React.
+- Menus déroulants personnalisés avec navigation clavier et conservation des événements de formulaire.
+- Composer sombre intégré, hauteur automatique, raccourcis Entrée/Maj + Entrée et état de génération.
+- Suggestions de l’Assistant présentées comme cartes interactives et confirmation de suppression thémée.
+- Composants rendus par Rust/WASM raccordés aux classes de contrôle communes.
+- Audit visuel des huit destinations, dialogues, thème sombre et fenêtre compacte documenté dans `docs/ui-audit.md`.
+
+Validation : build Vite/WASM, 7 tests frontend, 36 tests Rust, Clippy, smoke WebView2 des huit pages et contrôles clavier.
+
+Installateur Windows x64 : `Cykit_0.12.0_x64-setup.exe`.
+
 Cykit 0.11.0 ajoute Cykit Assistant, le copilote Groq intégré à l’application.
 
 - Configuration Groq avec clé personnelle stockée dans le coffre Windows et test de connexion.
