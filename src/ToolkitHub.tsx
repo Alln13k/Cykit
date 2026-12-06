@@ -4,23 +4,15 @@ const TerminalPane = lazy(() =>
   import("./TerminalWorkspace.tsx").then((m) => ({ default: m.TerminalPane })),
 );
 import {
-  Box,
   Star,
   Search,
   ExternalLink,
   TerminalSquare,
   Download,
   RefreshCw,
-  Network,
-  Globe,
-  Fingerprint,
-  KeyRound,
-  FileSearch,
-  Binary,
-  Flag,
-  Settings2,
 } from "lucide-react";
 import type { Copy } from "./copy.ts";
+import { toolLogos } from "./toolLogos.ts";
 
 type Tool = {
   id: string;
@@ -100,16 +92,6 @@ const categories: Record<string, string> = {
   reverse: "Reverse Engineering",
   ctf: "CTF et développement",
   system: "Système et administration",
-};
-const icons: Record<string, typeof Box> = {
-  network: Network,
-  web: Globe,
-  osint: Fingerprint,
-  password: KeyRound,
-  forensics: FileSearch,
-  reverse: Binary,
-  ctf: Flag,
-  system: Settings2,
 };
 const clean = (s: string) => s.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
 
@@ -532,10 +514,15 @@ export function ToolkitHub({ page, labels }: { page: string; labels: Copy }) {
             {filtered.map((tool) => (
               <article key={tool.id} className="tool-card about pane">
                 <div className="tool-heading">
-                  {(() => {
-                    const Icon = icons[tool.category] ?? Box;
-                    return <Icon size={28} />;
-                  })()}
+                  <img
+                    className="tool-logo"
+                    src={toolLogos[tool.id] ?? "/cykit-mark.png"}
+                    alt=""
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <h2>{tool.name}</h2>
                   <button
                     className="tool-favorite secondary"

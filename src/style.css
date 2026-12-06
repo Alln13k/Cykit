@@ -197,7 +197,7 @@ kbd { border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; font: 1
 .history-row { width: 100%; justify-content: space-between; flex-wrap: wrap; padding-block: 10px; text-align: left; }
 .history-row span { color: var(--muted); font-weight: 400; }
 .catalog-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 20px; margin-bottom: 20px; }
-.catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; }
 .tool-card { display: flex; flex-direction: column; }
 .tool-card[hidden] { display: none; }
 .tool-card .platforms { margin-top: auto; padding-top: 16px; }
@@ -207,8 +207,9 @@ kbd { border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; font: 1
 .ctf-short { display: none; }
 @media (max-width: 900px) { .ctf-full { display: none; } .ctf-short { display: inline; } }
 
-.tool-heading { display: flex; align-items: center; gap: 12px; min-height: 40px; }
-.tool-logo { display: block; width: 36px; height: 36px; object-fit: contain; flex: none; }
+.tool-heading { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; }
+.tool-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.tool-logo { display: block; width: 40px; height: 40px; object-fit: contain; object-position: center; flex: none; border-radius: 9px; background: rgba(255,255,255,.92); padding: 3px; }
 .rootme-panel { display: grid; gap: 16px; max-width: 760px; margin-top: 20px; }
 .rootme-panel .field { justify-items: stretch; }
 .rootme-panel .field input { width: 100%; }
@@ -237,4 +238,4 @@ kbd { border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; font: 1
 @media(max-width: 850px) { .setting-row { flex-wrap: wrap; } .range-field { grid-template-columns: 1fr; gap: 4px; } .range-field__track { grid-template-columns: 70px minmax(0,1fr) 70px; } .backup-row { grid-template-columns: auto minmax(0,1fr); } .backup-row > button { grid-column: 2; } }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
 
-.toolkit { display: grid; gap: 20px; } .toolkit[hidden] { display: none; } .toolkit-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px; } .toolkit-grid.is-compact { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); } .toolkit-grid.is-compact .tool-card { padding:14px; } .toolkit-toolbar { display:flex;gap:12px;flex-wrap:wrap;align-items:end; } .toolkit .tool-heading h2 { flex:1; } .toolkit .tool-card { gap:8px; } .toolkit-dialog { max-width:min(760px,calc(100vw - 32px)); max-height:80vh;overflow:auto; } .tool-output { max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:var(--glass-thin);border-radius:var(--r-control);font:var(--fs-sm)/1.5 var(--font-mono); } .toolkit-console { min-width:0;height:470px; } .toolkit-console .terminal-window { position:relative;width:100%!important;height:440px!important;max-width:100%; } .toolkit .about > .field { margin-block:12px; }
+.toolkit { display: grid; gap: 20px; min-width: 0; } .toolkit[hidden] { display: none; } .toolkit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 300px),1fr)); gap:16px; align-items:stretch; min-width:0; } .toolkit-grid.is-compact { grid-template-columns:repeat(auto-fit,minmax(min(100%, 240px),1fr)); } .toolkit-grid.is-compact .tool-card { padding:14px; } .toolkit-toolbar { display:flex; gap:12px; flex-wrap:wrap; align-items:end; min-width:0; } .toolkit-toolbar > .field { flex:1 1 190px; min-width:160px; } .toolkit .tool-card { gap:8px; min-width:0; overflow:hidden; } .toolkit .tool-card > p, .toolkit .tool-card > small { overflow-wrap:anywhere; } .toolkit .platforms { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .toolkit-dialog { max-width:min(760px,calc(100vw - 32px)); max-height:80vh; overflow:auto; } .tool-output { max-height:340px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; background:var(--glass-thin); border-radius:var(--r-control); font:var(--fs-sm)/1.5 var(--font-mono); } .toolkit-console { min-width:0;height:470px; } .toolkit-console .terminal-window { position:relative;width:100%!important;height:440px!important;max-width:100%; } .toolkit .about > .field { margin-block:12px; }
