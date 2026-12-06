@@ -1,7 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { ChevronRight, ExternalLink, FolderKanban, Home as HomeIcon, Info, Search, Settings, Wrench, Server, Package } from "lucide-react";
+import { Bot, ChevronRight, ExternalLink, FolderKanban, Home as HomeIcon, Info, Search, Settings, Wrench, Server, Package } from "lucide-react";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { copy, type Copy } from "./copy.ts";
@@ -18,7 +18,7 @@ import "./theme-settings.css";
 import { Updates } from "./Updates.tsx";
 import { Assistant } from "./Assistant.tsx";
 
-const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: Wrench, environnements: Server, installations: Package, assistant: Wrench, "a-propos": Info, reglages: Settings };
+const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: Wrench, environnements: Server, installations: Package, assistant: Bot, "a-propos": Info, reglages: Settings };
 
 function App() {
   const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash));
